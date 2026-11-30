@@ -1,0 +1,277 @@
+\documentclass[12pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{cmbright}
+\usepackage{sfmath}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\input{numbers.tex}
+
+\begin{document}
+
+\title{Crossover function or sum of asymptotes?\\
+  \large Which describes the simulated front, and what it means for $t_*$}
+\author{Kamal Ahmadov}
+\date{\today}
+\maketitle
+
+\section*{Summary}
+
+\begin{itemize}
+  \item The simulated front passes \emph{above} both asymptotes around
+    $t_*$. The sum of asymptotes follows it within 20\,\% with no fitted
+    parameter. The crossover function, for any sharpness $\delta$, stays
+    \emph{below} it by up to a factor of two.
+  \item Changing $\delta$ does not help: it only changes how quickly the
+    crossover function switches from one asymptote to the other, never how
+    high it goes.
+  \item Fitted to a field-like data window of a simulation, the sum gives
+    $t_*$ within a factor 1.3--2 (slightly too early); the crossover function
+    gives it 3--5 times too early, whatever $\delta$.
+  \item The field data themselves cannot tell the two models apart (both fit
+    the envelopes about equally well), but they give very different $t_*$:
+    Basel 3.2\,d (sum) vs.\ 1.5--2.1\,d (crossover), Soultz 9.5\,d vs.\
+    2.2--3.1\,d. Since only the sum describes the simulations, the sum
+    values are the ones to use.
+\end{itemize}
+
+\section{The two models}
+
+For a linearly increasing injection rate $q = m_{\mathsf q} t$ the front
+(most tensile point of the induced normal stress) has two asymptotes,
+\[
+  \ell \simeq a\, t^{1/2} \quad (t \ll t_*,\ \text{rigid}), \qquad
+  \ell \simeq b\, t^{\beta} \quad (t \gg t_*,\ \text{soft}),
+\]
+with $\beta = 7/5$ in 1D and $\beta = 7/8$ in the radial case. In the units
+$t/t_*$, $\ell/x_*$ both prefactors are known: $a = \zeta_{\mathsf F}$ (1.343 in
+1D, 1.610 radial) and $b = \zeta_{\mathsf N}$ (0.588 in 1D, 1.046 radial).
+The two asymptotes cross at $t_x = (a/b)^{1/(\beta - 1/2)}$.
+
+To describe the whole history with one curve, two models have been used:
+\begin{align}
+  \text{crossover function (previous):}\quad
+  \ell &= \frac{a\, t^{1/2}}{1 + (t/t_x)^{\delta}}
+        + \frac{b\, t^{\beta}}{1 + (t_x/t)^{\delta}},
+  \label{eq:crossover}\\
+  \text{sum of asymptotes (current):}\quad
+  \ell &= a\, t^{1/2} + b\, t^{\beta}.
+  \label{eq:sum}
+\end{align}
+Both have the same two free parameters $a, b$ and the same asymptotes. The
+crossover function has an extra sharpness parameter $\delta$; we used
+$\delta = 1$. Large $\delta$ gives a sharp switch, and $\delta \to \infty$
+gives simply the larger of the two asymptotes.
+
+\paragraph{The key difference.} In Eq.~\eqref{eq:crossover} the two weights
+add up to one for \emph{every} $\delta$, so the crossover function is a
+weighted average of the asymptotes: it always lies between them, and at most
+on the upper one. The sum always lies above both, by up to a factor two at
+$t_x$. So the question is simply whether the simulated front passes above or
+below the asymptotes.
+
+\paragraph{One definition of $t_*$ for all models.} From fitted $a, b$ I always
+compute
+\begin{equation}
+  t_* = \frac{t_x}{(\zeta_{\mathsf F}/\zeta_{\mathsf N})^{1/(\beta - 1/2)}}
+  \qquad (t_* = t_x/2.50 \text{ in 1D},\ t_x/3.16 \text{ radial}),
+  \label{eq:tstar}
+\end{equation}
+which equals the true $t_*$ when $a, b$ are the analytical prefactors. Note
+that the earlier Soultz script reported $t_x$ itself as ``$t_*$'' (7.9\,d);
+by Eq.~\eqref{eq:tstar} that fit corresponds to $t_* = 2.5$\,d.
+
+\section{Which model describes the simulations?}
+
+The simulated fronts are the runs of Fig.~4 of the paper (1D) and of the
+radial sweep, on the axes $t/t_*$, $\ell/x_*$ (Fig.~\ref{fig:models}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/models-vs-simulations.pdf}
+  \caption{Simulated fronts (grey), the asymptotes (dotted), the crossover
+    function with $\delta = 1$ (dashed) and the sum (solid), all with the
+    analytical prefactors. Vertical line: $t = t_*$.}
+  \label{fig:models}
+\end{figure}
+
+Figure~\ref{fig:deviation} shows each model divided by the simulated front,
+for several $\delta$; Table~\ref{tab:analytic} gives the numbers.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/relative-deviation.pdf}
+  \caption{Model divided by the simulated front (1 = perfect), analytical
+    prefactors. Crossover function for $\delta = 0.5$ to $\infty$, and the
+    sum.}
+  \label{fig:deviation}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{llccc}
+    \toprule
+    geometry & model & rms of $\ln(\text{model}/\text{sim.})$ & worst under & worst over \\
+    \midrule
+    \tableAnalytic
+    \bottomrule
+  \end{tabular}
+  \caption{Misfit with the analytical prefactors, $10^{-3} < t/t_* < 10^{3}$,
+    every decade weighted equally.}
+  \label{tab:analytic}
+\end{table}
+
+\paragraph{Result.} The sum follows the simulations within $-14$ to $+3\,\%$
+(1D) and $0$ to $+19\,\%$ (radial). The crossover function underestimates the
+front by about 50\,\% around $t_*$ for every $\delta$: a larger $\delta$ only
+narrows the dip slightly (rms 0.34 $\to$ 0.27 in 1D), it cannot remove it,
+because no average of the two asymptotes reaches above them.
+
+\paragraph{With $a, b$ fitted.} One could hope that fitting $a$ and $b$
+compensates for this. Figure~\ref{fig:misfit} shows the misfit against
+$\delta$ when $a, b$ are fitted to the whole simulated range: the crossover
+function stays 2.5--5 times worse than the sum for every $\delta$, and the sum
+is better even with its analytical prefactors.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/misfit-vs-delta.pdf}
+  \caption{Misfit of the crossover function against $\delta$, with the
+    analytical prefactors (dashed) and with $a, b$ fitted (solid). Horizontal
+    lines: the sum.}
+  \label{fig:misfit}
+\end{figure}
+
+\paragraph{Why the sum works.} The detected front is the most tensile point
+of the stress, which runs ahead of the opened (soft) region by about the
+diffusion length. The two contributions therefore \emph{add}:
+$\ell \approx b\, t^{\beta}$ (opened region) $+\ a\, t^{1/2}$ (diffusion ahead
+of it).
+
+\section{Does a fit give the right $t_*$?}
+
+\paragraph{The test.} In the simulations the true value is known: $t_* = 1$.
+So I fit $a, b$ to the simulated front and compute $t_*$ with
+Eq.~\eqref{eq:tstar}. I do it twice: with the whole range of the simulations,
+and with only the window $0.1 < t/t_* < 2$, which is about what the field data
+cover (Basel $0.1$--$1.7$, Soultz $0.07$--$1.6$ in units of the $t_*$ we
+find).
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{1D} & \multicolumn{2}{c}{radial} \\
+    model & whole range & field-like window & whole range & field-like window \\
+    \midrule
+    \tableTstar
+    \bottomrule
+  \end{tabular}
+  \caption{$t_*$ found by fitting $a, b$ to the simulations; the correct
+    value is 1. In brackets: rms misfit of the fit.}
+  \label{tab:tstar}
+\end{table}
+
+\paragraph{How to read it.}
+\begin{itemize}
+  \item \textbf{Sum:} with the whole range it finds $t_* \approx 1$ in 1D
+    (0.98) and $0.65$ radial. With the field-like window it finds 0.75 (1D)
+    and 0.53 (radial): about 1.3--2 times too early.
+  \item \textbf{Crossover function:} with the field-like window it finds
+    0.35 (1D) and 0.20 (radial): 3--5 times too early, and $\delta$ makes
+    almost no difference (0.35--0.40 and 0.20--0.22).
+\end{itemize}
+In short: when the data end near $t_*$, as in the field, a fit puts $t_*$ too
+early, a little with the sum and a lot with the crossover function.
+
+\section{Field data}
+
+Figure~\ref{fig:field} and Table~\ref{tab:field} show both models fitted to
+the Basel (1D model, 75th percentile, time from injection start) and Soultz
+(radial model, 90th percentile, time from the first event) envelopes.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/field-fits.pdf}
+  \caption{Seismicity envelopes (black) fitted with the crossover function
+    ($\delta = 1$ and 4) and with the sum.}
+  \label{fig:field}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{llccc}
+    \toprule
+    site & model & $t_x$ (d) & $t_*$ (d) & rms misfit \\
+    \midrule
+    \tableField
+    \bottomrule
+  \end{tabular}
+  \caption{Fits to the field envelopes. $t_x$: where the fitted asymptotes
+    cross; $t_*$ from Eq.~\eqref{eq:tstar}.}
+  \label{tab:field}
+\end{table}
+
+\paragraph{Result.}
+\begin{itemize}
+  \item Both models fit the envelopes about equally well (rms 0.11--0.15);
+    the crossover function is even slightly better. The scatter of the field
+    envelopes is larger than the difference between the models, so the
+    field data cannot choose between them.
+  \item The models nevertheless give very different $t_*$: the crossover
+    function 1.5--2.1\,d at Basel and 2.2--3.1\,d at Soultz (depending on
+    $\delta$), the sum 3.2\,d and 9.5\,d.
+  \item The ratio sum/crossover (about 2 at Basel, 3--4 at Soultz) is the
+    same as in the simulation test above (0.75/0.35 in 1D, 0.53/0.20 radial).
+    The difference in the field is therefore what the choice of model does,
+    not something particular to the data.
+\end{itemize}
+
+\section{What it means}
+
+\begin{enumerate}
+  \item The sum of asymptotes is the model to use: it describes the simulated
+    front within 20\,\% without any fitting, and its fitted prefactors stay
+    close to the physical ones. The crossover function cannot describe the
+    front for any $\delta$, so $\delta$ is not a useful extra parameter.
+  \item The earlier, crossover-based values of $t_*$ were several times too
+    early (Soultz 2.5\,d instead of 9.5\,d).
+  \item Even with the sum, a field $t_*$ is more likely too early than too
+    late, by up to a factor of about 2 in the radial case. I have not
+    corrected the field values for this, because the size of the bias
+    depends on where the true $t_*$ lies relative to the data.
+  \item The field data alone cannot discriminate the models; the choice rests
+    on the simulations.
+\end{enumerate}
+
+\appendix
+\section{All fits to the simulations}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lllcccc}
+    \toprule
+    geometry & window & model & $a/\zeta_{\mathsf F}$ & $b/\zeta_{\mathsf N}$
+      & $t_*$ & rms \\
+    \midrule
+    \tableFitAll
+    \bottomrule
+  \end{tabular}
+  \caption{Fitted prefactors relative to the analytical ones, the resulting
+    $t_*$ (true value 1) and the misfit. Whole range: $10^{-3}$--$10^{3}$;
+    field-like: 0.1--2.}
+\end{table}
+
+\paragraph{Reproducing.} \texttt{code/extract\_fronts.py} pools the simulated
+fronts into \texttt{code/fronts.npz}; \texttt{code/compare.py} makes the
+figures and \texttt{numbers.tex}. Run both from the repository root.
+
+\end{document}

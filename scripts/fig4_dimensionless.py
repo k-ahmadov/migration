@@ -18,8 +18,8 @@ ALPHA, BETA = 1 / 2, 7 / 5  # planar ramp front: rigid t^(1/2), soft t^(7/5)
 #          tensile point of the stress from the exact linear (i^3 erfc) pressure
 #   soft:  ell / x_c = ZETA_N t_hat^(7/5), ZETA_N = 0.588, the n=3 front-form
 #          approximation (the full shooting solution gives 0.586)
-ZETA_F = closed_form.rigid_stress_front("neumann", i=1)
-ZETA_N = closed_form.front_approximation(3, "neumann", i=1).zeta_front
+ETA_F = closed_form.rigid_stress_front("neumann", i=1)
+ZETA_F = closed_form.front_approximation(3, "neumann", i=1).zeta_front
 
 # one run per rate, alternating decades: the low rates (domain L = 100 m) cover
 # the rigid regime and the crossover, the high rates (L = 3 km, so the front
@@ -59,7 +59,7 @@ for m_q in LONG_MQ:
     sc = physics.ramp_rate_fixed_aperture_cubic(params)
     # soft front reaches L at t_hat = (L / (ZETA_N x_c))^(5/7); run_simulation
     # truncates once the pressure gets there
-    t_end = 1.3 * sc.t_c * (LONG_L / (ZETA_N * sc.x_c)) ** (1 / BETA)
+    t_end = 1.3 * sc.t_c * (LONG_L / (ZETA_F * sc.x_c)) ** (1 / BETA)
     run_simulation(
         params, path, duration=t_end / physics.cubic_scales(params, pin="length").t_c
     )
@@ -89,12 +89,12 @@ t_nd = np.geomspace(t_pooled.min(), t_pooled.max(), 200)
 # of them cannot follow it; their sum can, within -3%/+12% over all decades:
 # the stress front runs ahead of the soft aperture front by about the rigid
 # diffusion length.
-rigid_front = ZETA_F * t_nd**ALPHA
-soft_front = ZETA_N * t_nd**BETA
+rigid_front = ETA_F * t_nd**ALPHA
+soft_front = ZETA_F * t_nd**BETA
 x_front_sum = rigid_front + soft_front
-T_CROSS = (ZETA_F / ZETA_N) ** (1 / (BETA - ALPHA))  # asymptotes intersect
+T_CROSS = (ETA_F / ZETA_F) ** (1 / (BETA - ALPHA))  # asymptotes intersect
 print(
-    f"front: ell/x_c = {ZETA_F:.4g} t^1/2 + {ZETA_N:.4g} t^7/5, "
+    f"front: ell/x_c = {ETA_F:.4g} t^1/2 + {ZETA_F:.4g} t^7/5, "
     f"asymptotes cross at t_hat = {T_CROSS:.3g}"
 )
 
@@ -103,7 +103,7 @@ print(
 
 CW, GR = 3.25, 1.618
 fig = plt.figure(
-    figsize=(1.4 * CW, CW / GR),
+    figsize=(1.5 * CW, CW / GR),
     dpi=150,
     layout="constrained",
     clear=True,
@@ -122,44 +122,46 @@ for i, (run, rf, sc) in enumerate(zip(runs, results_front, scales)):
 (l_cross,) = ax.plot(
     t_nd, x_front_sum, "-", color="C0", lw=1.5, label="Sum of asymptotes"
 )
-(l_asym,) = ax.plot(
-    t_nd, rigid_front, color="tab:gray", ls=":", lw=1.2, label="Asymptotes"
-)
-ax.plot(t_nd, soft_front, color="tab:gray", ls=":", lw=1.2)
+(l_asym,) = ax.plot(t_nd, rigid_front, color="k", ls=":", lw=0.8, label="Asymptotes")
+ax.plot(t_nd, soft_front, color="k", ls=":", lw=0.8)
+# label each asymptote with its power law: rigid near its start, soft near its end
+i_rigid = 15
+i_soft = -25
 ax.annotate(
-    r"$\eta_{\mathrm{f}}\, 2 \sqrt{ D t }$",
-    xy=(t_nd[50], rigid_front[50]),
-    xytext=(10, 30),
-    textcoords="offset points",
-    ha="right",
-    arrowprops={"arrowstyle": "<-"},
-)
-ax.annotate(
-    r"$\zeta_{\mathrm{N}} \left( a m_{\mathrm{q}}^{3} t^{7} \right)^{1/5}  $",
-    xy=(t_nd[-30], soft_front[-30]),
-    xytext=(-5, -50),
+    r"$\propto \hat{t}^{1/2}$",
+    xy=(t_nd[i_rigid], rigid_front[i_rigid]),
+    xytext=(0, 12),
     textcoords="offset points",
     ha="center",
+    va="bottom",
+    color="k",
+)
+ax.annotate(
+    r"$\propto \hat{t}^{7/5}$",
+    xy=(t_nd[i_soft], soft_front[i_soft]),
+    xytext=(4, -4),
+    textcoords="offset points",
+    ha="left",
     va="top",
-    arrowprops={"arrowstyle": "<-"},
+    color="k",
 )
 
-ax.axvline(1, color="tab:gray", ls="--")
+ax.axvline(1, color="k", ls="--", lw=0.5, zorder=-1)
 ax.annotate(
     r"$\hat{t}=1$",
-    (1, 1e2),
-    color="tab:gray",
+    (1, 5e1),
+    color="k",
     ha="center",
-    backgroundcolor="1",
+    bbox={'pad':0.1, 'facecolor': '1', 'edgecolor': '1'}
 )
 ax.set(
     xlabel=r"$\hat{t}$",
-    ylabel=r"$\ell / x_{*}$",
+    ylabel=r"$\hat{\ell}$",
     xscale="log",
     yscale="log",
     ylim=(x_pooled.min() / 2, x_pooled.max() * 2),
 )
-ax.legend(handles=[l_cross, l_asym], loc="upper left")
+ax.legend(handles=[l_asym, l_cross], loc="upper left")
 # one-column m_q legend right of the axes; as a figure legend, constrained
 # layout sizes it to its contents, so the axes take the remaining width.
 # The frame is off, so borderpad (default 0.4) only widens the gap to the axes.
@@ -167,11 +169,8 @@ leg = fig.legend(
     handles=handles,
     title=r"$m_\mathrm{q}$ ($\mathrm{m^2/s^2}$)",
     loc="outside right center",
-    borderpad=1.0,
     ncols=1,
-    frameon=False,
-    # handletextpad=0.2,
-    # labelspacing=0.3,
+    # borderpad=1.0,
 )
 
 fig.canvas.draw_idle()

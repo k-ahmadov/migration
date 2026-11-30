@@ -1,0 +1,168 @@
+\documentclass[12pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{cmbright}
+\usepackage{sfmath}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\input{numbers.tex}
+
+\begin{document}
+
+\title{How fast is the soft late-time limit reached?\\
+  \large Convergence of the fronts to the $w_i \to 0$ asymptote}
+\author{Kamal Ahmadov}
+\date{\today}
+\maketitle
+
+\section*{Summary}
+
+\begin{itemize}
+  \item The relative deviation of the front from its soft ($w_i \to 0$)
+    asymptote decays as a power law,
+    \[
+      \delta \equiv \frac{\ell}{\ell_{\text{soft}}} - 1 \simeq C
+      \left(\frac{t}{t_*}\right)^{-\alpha},
+      \qquad
+      \alpha = \frac{2i + 1 - m}{2 + (m+1)\,n},
+    \]
+    where $\alpha$ is the growth exponent of the soft aperture,
+    $\theta \propto t^{\alpha}$ ($n = 3$; $i = 0$ constant rate, $i = 1$
+    ramp; $m = 0$ planar, $m = 1$ radial).
+  \item This gives $\alpha = 3/5$ (planar ramp), $1/5$ (planar constant
+    rate) and $1/4$ (radial ramp). The simulations confirm it for both the
+    pressure and the stress front, with $C \approx 0.65$--$1.25$
+    (Table~\ref{tab:rates}).
+  \item Convergence is slow because $\alpha$ is small: reaching
+    $\delta = 1\,\%$ takes $t/t_* \approx 10^{3.5}$ (planar ramp),
+    $10^{7.3}$ (radial ramp) and $10^{10}$ (planar constant rate).
+  \item The sum of asymptotes implies a faster decay,
+    $\delta \propto (t/t_*)^{1/2 - \beta}$, and therefore underestimates
+    the late-time correction. In the radial constant-rate case the soft
+    limit is never reached in time ($\alpha = 0$).
+\end{itemize}
+
+\section{Where the rate comes from}
+
+Write the aperture as $w = w_i + \theta$. The conductivity is
+\[
+  k = (w_i + \theta)^n = \theta^n \left(1 + n\,\frac{w_i}{\theta} + \dots\right),
+\]
+so the soft limit is the leading order in
+$\varepsilon = w_i/\theta$, and the first correction to any length (front
+position, stress front) is $O(\varepsilon)$. In the soft regime the
+aperture grows as $\theta \propto t^{\alpha}$. Balancing mass,
+$\theta\,\ell^{m+1} \propto t^{i+1}$, and diffusion,
+$\ell^2 \propto \theta^n t$, gives
+\[
+  \alpha = \frac{2i + 1 - m}{2 + (m+1)\,n}, \qquad
+  \beta = \frac{n\alpha + 1}{2},
+\]
+with $\ell \propto t^{\beta}$ ($\beta = 7/5$, $4/5$, $7/8$ for the three
+cases). Since $t_*$ is the time at which $\theta \sim w_i$,
+$\varepsilon \propto (t/t_*)^{-\alpha}$, and hence
+$\delta \propto (t/t_*)^{-\alpha}$.
+
+The region near the front where $\theta \lesssim w_i$ (the precursor ahead
+of the soft front) has a relative width of only $O(\varepsilon^n)$, so it
+does not change the leading rate.
+
+\paragraph{Radial, constant rate.} Here $\alpha = 0$: the soft aperture
+scale $(Q/2\pi a)^{1/4}$ does not depend on time, so $\varepsilon$ is a fixed
+number set by the parameters. There is no rigid-to-soft transition in time,
+and the run stays at a fixed distance from either limit. This follows from
+the scaling alone; I did not check it numerically, because the solver does
+not converge for $w_i \to 0$ with a constant-rate point source.
+
+\paragraph{Comparison with the sum of asymptotes.} For
+$\ell = \zeta_{\mathsf F} t^{1/2} + \zeta_{\mathsf N} t^{\beta}$ the
+deviation from the soft asymptote is
+$(\zeta_{\mathsf F}/\zeta_{\mathsf N})\,(t/t_*)^{1/2-\beta} \propto
+\varepsilon^{n/2}$. For $n = 3$ this decays faster than the true
+$O(\varepsilon)$ correction (exponents $0.9$, $0.3$, $0.375$ instead of
+$0.6$, $0.2$, $0.25$).
+
+\section{Numerical check}
+
+The aperture equation is solved in dimensionless form
+(\texttt{aperture.solve\_diffusion}, log-spaced time and stretched space
+meshes, $4096$ nodes, $3000$ steps) once with $w_i > 0$ and once with
+$w_i = 0$, which is the exact soft limit, on the same meshes. Then
+$\delta = \ell(t; w_i)/\ell(t; 0) - 1$ is measured directly, with no
+approximate prefactor involved, for
+\begin{itemize}
+  \item the pressure front, where $\theta$ falls below $10^{-3}$ of its maximum;
+  \item the stress front, the most tensile point of the induced normal stress
+    in the long-pulse limit ($\sigma \propto |k|\,\hat p$).
+\end{itemize}
+Three values of $w_i$ per case, spanning 3--5 decades in $t_*$, give the
+range $1 < t/t_* < 10^5$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/convergence.pdf}
+  \caption{Deviation from the soft limit for three values of $w_i$ per case.
+    They collapse onto one curve, so $\delta$ depends on $t/t_*$ only.
+    Dashed: $C (t/t_*)^{-\alpha}$ with $C$ fitted for the stress front.
+    Dotted: the deviation implied by the sum of asymptotes. Below
+    $\delta \approx 3\times10^{-3}$ (planar ramp, $t/t_* > 10^4$) the front
+    position is limited by the mesh.}
+  \label{fig:convergence}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{llccccc}
+    \toprule
+    case & front & $\alpha$ (theory) & $\gamma$ (fit) & $C$ &
+    $t/t_*$ at $\delta = 10\,\%$ & $t/t_*$ at $\delta = 1\,\%$ \\
+    \midrule
+    \tableRates
+    \bottomrule
+  \end{tabular}
+  \caption{$\gamma$: free power-law fit $\delta \propto (t/t_*)^{-\gamma}$
+    in the window $0.01 < \delta < 0.1$. $C$: prefactor with $\gamma = \alpha$
+    imposed. The last two columns are $(C/\delta)^{1/\alpha}$.}
+  \label{tab:rates}
+\end{table}
+
+The fitted exponents agree with $\alpha$ to within $0.01$--$0.03$, and the
+small excess is consistent with an $O(\varepsilon^2)$ curvature. The pressure and
+stress fronts converge at the same rate with almost the same $C$.
+
+\section{What it means in practice}
+
+The distance from the soft asymptote at a given $t/t_*$ is
+$\delta \approx C (t/t_*)^{-\alpha}$. For example, a run with
+$t_* = 0.6$\,d that ends at $28$\,d ($t/t_* \approx 47$) is still
+\[
+  \delta \approx 1.2 \times 47^{-0.6} \approx 12\,\% \ \text{(planar ramp)},
+  \qquad
+  \delta \approx 0.65 \times 47^{-0.25} \approx 25\,\% \ \text{(radial ramp)}
+\]
+above the asymptote, as expected and not a numerical problem. Consequences:
+\begin{itemize}
+  \item A soft-regime exponent fitted over a finite window is biased low:
+    the local slope is $\beta - \alpha\,\delta/(1+\delta)$. At
+    $t/t_* = 47$ that is $1.4 - 0.06$ (planar ramp) or $0.875 - 0.05$
+    (radial ramp).
+  \item To compare simulations with the soft limit, compare
+    $\ell/(\zeta_{\mathsf N} t^{\beta}) - 1$ with $C (t/t_*)^{-\alpha}$
+    rather than expecting it to vanish. Equivalently, fit
+    $\ell = \zeta_{\mathsf N} t^{\beta} \left[1 + C (t/t_*)^{-\alpha}\right]$
+    at late times.
+\end{itemize}
+
+\paragraph{Reproduce.}
+from the repository root,\\
+\texttt{python tex/2026-11-26\_late-time-convergence/code/convergence.py}\\
+(about 1.5\,min; caches the runs in \texttt{code/runs.npz}).
+
+\end{document}

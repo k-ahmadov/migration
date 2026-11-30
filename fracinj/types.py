@@ -52,6 +52,8 @@ class Parameters:
     Nx_p: float = _p("-", "FVM spatial cells")
     Nx_sn: float = _p("-", "Elastic-solution spatial cells")
     Nt: float = _p("-", "Time steps")
+    dx_min: float = _p("m", "Smallest FVM cell, at the source (0: uniform)")
+    dt_min: float = _p("s", "First time step (0: uniform)")
 
     def unit(self, name: str) -> str:
         return self.__dataclass_fields__[name].metadata["unit"]
