@@ -92,8 +92,11 @@ spatial operation (the detection functions already do).
 - **n=3 similarity solves are very slow / non-converging** with the current NumPy/SciPy.
   This predates the package layout and affects `analysis.analyze_p_inj(regime=SOFT)` and
   `scripts/fig2_similarity.py`. It is *not* a regression to chase when a script hangs there.
-- `run_simulation.run_fvm` returns `t` with `Nt` points but `w`/`p` with `Nt-1` rows
-  (preserved from the original); analysis slicing on those runs can be one row misaligned.
+- `aperture.solve_diffusion` takes node positions `x` and times `t` (both may be
+  non-uniform, built by `aperture.geometric_mesh` from `Parameters.dx_min` / `dt_min`; 0 means
+  uniform) and returns rows at `t[1:]`, so stored runs have `Nt - 1` time rows. Each step is
+  Picard-iterated (fully implicit). The elastic solves still run on a uniform `Nx_sn` grid
+  (the FFT needs one); `run_elastic` interpolates to and from it.
 - **`explore/` and `notebooks/` are scratch and unmaintained.** Many files still import the
   pre-refactor `mypackages` / `mysolvers` names and no longer run. Do not use them as
   reference for the current API.
