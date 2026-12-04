@@ -5,19 +5,20 @@ The 1993 GPK1 stimulation raised the injection rate in steps from ~0.3 to
 linear ramp from a point-like open-hole section: the radial ramp case. Its
 front migrates as (``front_dimensionless.py``)
 
-    rigid (t << t_*):  ell = a t^(1/2),    a = ZETA_F sqrt(D)
-    soft  (t >> t_*):  ell = b t^(7/8),    b = ZETA_N x_* / t_*^(7/8)
+    rigid (t << t_*):  ell = a t^(1/2),    a = ETA_F sqrt(D)
+    soft  (t >> t_*):  ell = b t^(7/8),    b = ZETA_F x_* / t_*^(7/8)
 
 and, as for the simulated stress front (``front_dimensionless.py``), the whole
 evolution follows their sum, ell = a t^(1/2) + b t^(7/8). The model is linear
-in a, b, so they are fitted by non-negative linear least squares on the
-relative misfit (close to a log-space fit, with a unique solution and no
+in a, b, so they are fitted by non-negative linear least squares weighted by
+1/r, i.e. sum (r - model)^2 / r (``math_utils.fit_power_sum``, method
+"weight": between an absolute and a relative fit; unique solution, no
 starting guess). The asymptotes cross at t_x = (a/b)^(8/3)
-(``crossover_time``); with the analytical prefactors ZETA_F = 1.610
-(``closed_form.rigid_stress_front``) and ZETA_N = 1.046
+(``crossover_time``); with the analytical prefactors ETA_F = 1.610
+(``closed_form.rigid_stress_front``) and ZETA_F = 1.046
 (``closed_form.front_approximation``) the physical crossover time is
 
-    t_* = t_x / (ZETA_F / ZETA_N)^(8/3) = t_x / 3.16.
+    t_* = t_x / (ETA_F / ZETA_F)^(8/3) = t_x / 3.16.
 
 A constant scale factor on the envelope (percentile choice, distance
 reference) changes a and b alike and leaves t_* unchanged.
@@ -42,18 +43,17 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
 import pandas as pd
-from scipy.optimize import nnls
 
-from fracinj import detection, io, paths, plotting
+from fracinj import detection, io, math_utils, paths, plotting
 from fracinj.solvers import closed_form
 
 DAY = 86_400
 ALPHA, BETA = 1 / 2, 7 / 8  # radial ramp front exponents
-ZETA_F = closed_form.rigid_stress_front("neumann", i=1, geometry="radial")
-ZETA_N = closed_form.front_approximation(
+ETA_F = closed_form.rigid_stress_front("neumann", i=1, geometry="radial")
+ZETA_F = closed_form.front_approximation(
     3, "neumann", i=1, geometry="radial"
 ).zeta_front
-T_X_OVER_T_STAR = (ZETA_F / ZETA_N) ** (1 / (BETA - ALPHA))  # ~3.16
+T_X_OVER_T_STAR = (ETA_F / ZETA_F) ** (1 / (BETA - ALPHA))  # ~3.16
 PERCENTILE, BIN_SIZE = 90, 50
 
 HYDRAULIC = (
@@ -95,11 +95,19 @@ def front_model(t, a, b):
     return a * t**ALPHA + b * t**BETA
 
 
+FIT_METHOD = "weight"  # misfit sum (r - model)^2 / r; see math_utils.fit_power_sum
+
+
 def fit_front(t_env, r_env):
-    """(a, b) >= 0 minimising sum((r - a t^1/2 - b t^7/8) / r)^2 (relative misfit)."""
-    design = np.column_stack([t_env**ALPHA, t_env**BETA]) / r_env[:, None]
-    (a, b), _ = nnls(design, np.ones_like(r_env))
+    """(a, b) >= 0 of r = a t^1/2 + b t^7/8 (misfit ``FIT_METHOD``)."""
+    a, b = math_utils.fit_power_sum(t_env, r_env, (ALPHA, BETA), FIT_METHOD)
     return a, b
+
+
+def fit_sqrt_front(t_env, r_env):
+    """a >= 0 of r = a t^1/2 (misfit ``FIT_METHOD``)."""
+    (a,) = math_utils.fit_power_sum(t_env, r_env, (ALPHA,), FIT_METHOD)
+    return a
 
 
 t_env, r_env = detection.percentile_envelope(
@@ -108,16 +116,16 @@ t_env, r_env = detection.percentile_envelope(
 t_env, r_env = np.asarray(t_env), np.asarray(r_env)
 t_env, r_env = t_env[t_env > 0], r_env[t_env > 0]
 # prepend the origin (first event at t = 0, distance 0); the model passes
-# through it exactly and the relative misfit is undefined there, so it is
+# through it exactly and the weighted misfit is undefined there, so it is
 # shown but not fitted
 t_env, r_env = np.concatenate([[0.0], t_env]), np.concatenate([[0.0], r_env])
 fitted = t_env > 0
 a, b = fit_front(t_env[fitted], r_env[fitted])
 t_x, t_star = crossover_time(a, b), physical_t_star(a, b)
 resid = np.log(r_env[fitted]) - np.log(front_model(t_env[fitted], a, b))
-D = (a / ZETA_F) ** 2 / DAY  # a = ZETA_F sqrt(D)
+D = (a / ETA_F) ** 2 / DAY  # a = ETA_F sqrt(D)
 
-print(f"a   = {a:.0f} m/day^1/2  ->  D = (a / {ZETA_F:.3f})^2 = {D:.2g} m^2/s")
+print(f"a   = {a:.0f} m/day^1/2  ->  D = (a / {ETA_F:.3f})^2 = {D:.2g} m^2/s")
 print(f"b   = {b:.1f} m/day^7/8")
 print(
     f"t_x = {t_x:.2f} d (asymptotes cross), t_* = t_x / {T_X_OVER_T_STAR:.2f} "
@@ -125,46 +133,75 @@ print(
 )
 print(f"rms misfit (log) = {np.sqrt(np.mean(resid**2)):.3f}")
 ramp = (t_q > 0) & (t_q < RAMP_END)
-m_q = np.polyfit(t_q[ramp], q[ramp], 1)[0]
+shut_in = (t_q > 0) & (t_q < SHUT_IN)
+# ramp through the origin, Q = m_q t (no intercept): least squares slope
+m_q = np.sum(t_q[shut_in] * q[shut_in]) / np.sum(t_q[shut_in] ** 2)
 print(f"mean ramp slope = {m_q:.2f} l/s/day = {m_q * 1e-3 / DAY:.2e} m^3/s^2")
+
+
+a_sq = fit_sqrt_front(t_env[fitted], r_env[fitted])
+resid_sq = np.log(r_env[fitted]) - np.log(a_sq * t_env[fitted] ** (1 / 2))
+print(f"a_sq   = {a_sq:.0f} m/day^1/2")
+print(f"rms misfit sqrt model (log) = {np.sqrt(np.mean(resid_sq**2)):.3f}")
+
 
 # %% fracture parameters from a, b and the ramp slope
 # Radial scales (front_dimensionless.py): k = k_n / (12 mu), D = k w_i^3,
 # m_pq = m_q / (2 pi), t_* = k w_i^4 / m_pq, x_* = sqrt(D t_*). Then
-#     a = ZETA_F sqrt(D),    b = ZETA_N x_* / t_*^(7/8) = ZETA_N k^(1/8) m_pq^(3/8):
+#     a = ETA_F sqrt(D),    b = ZETA_F x_* / t_*^(7/8) = ZETA_F k^(1/8) m_pq^(3/8):
 # w_i cancels in b, so the front fixes D and the product k m_pq^3 only.
-# (i) one fracture takes the whole injected rate: k = (b/ZETA_N)^8 / m_pq^3,
+# (i) one fracture takes the whole injected rate: k = (b/ZETA_F)^8 / m_pq^3,
 #     w_i = (D/k)^(1/3). This gives k_n ~ 1 Pa/m and w_i ~ 9 cm: unphysical.
-# (ii) k_n taken from the literature (K_N_REF): w_i = (D/k)^(1/3), and b then
-#     fixes the effective ramp slope driving the front, m_eff = (b/ZETA_N)^(8/3)
+# (ii) k_n taken from the literature (range K_N_RANGE): w_i = (D/k)^(1/3), and b then
+#     fixes the effective ramp slope driving the front, m_eff = (b/ZETA_F)^(8/3)
 #     / k^(1/3), a fraction f = m_eff / m_pq of the injected one (the rest goes
 #     to other fractures / storage not in the single-fracture model).
-# t_* = D^(4/3) / (b/ZETA_N)^(8/3) is the same in both.
+# t_* = D^(4/3) / (b/ZETA_F)^(8/3) is the same in both.
 
 MU = 1e-3  # Pa s, water
-K_N_REF = 100e9  # Pa/m, assumed fracture normal stiffness (typical 1-100 GPa/m)
+# Pa/m, assumed range of fracture normal stiffness; w_i, f and k_n w_i are power
+# laws in k_n, so the two bounds bracket the whole range
+K_N_RANGE = (100e9, 1000e9)
 
 m_pq = m_q * 1e-3 / DAY / (2 * np.pi)  # m^3/s^2
 b_si = b * DAY ** (-BETA)  # m / s^(7/8)
 
-k_single = (b_si / ZETA_N) ** 8 / m_pq**3  # 1/(m s)
+k_single = (b_si / ZETA_F) ** 8 / m_pq**3  # 1/(m s)
 w_i_single = (D / k_single) ** (1 / 3)
 print(
-    f"(i) whole rate in one fracture: k_n = 12 mu (b/ZETA_N)^8 / m_pq^3 = "
+    f"(i) whole rate in one fracture: k_n = 12 mu (b/ZETA_F)^8 / m_pq^3 = "
     f"{12 * MU * k_single:.2g} Pa/m, w_i = {w_i_single * 1e2:.1f} cm"
 )
 
-k_ref = K_N_REF / (12 * MU)
-w_i_ref = (D / k_ref) ** (1 / 3)
-m_eff = (b_si / ZETA_N) ** (8 / 3) / k_ref ** (1 / 3)
-print(
-    f"(ii) k_n = {K_N_REF / 1e9:g} GPa/m: w_i = (D/k)^(1/3) = {w_i_ref * 1e6:.0f} um, "
-    f"effective rate fraction f = m_eff / m_pq = {m_eff / m_pq:.1e}, "
-    f"pressure scale k_n w_i = {K_N_REF * w_i_ref / 1e6:.2f} MPa"
-)
+for k_n in K_N_RANGE:
+    k_ref = k_n / (12 * MU)
+    w_i_ref = (D / k_ref) ** (1 / 3)
+    m_eff = (b_si / ZETA_F) ** (8 / 3) / k_ref ** (1 / 3)
+    print(
+        f"(ii) k_n = {k_n / 1e9:g} GPa/m: w_i = (D/k)^(1/3) = {w_i_ref * 1e6:.0f} um, "
+        f"effective rate fraction f = m_eff / m_pq = {m_eff / m_pq:.1e}, "
+        f"pressure scale k_n w_i = {k_n * w_i_ref / 1e6:.2f} MPa"
+    )
 
 T_MIN, T_MAX = 0.4, 20.0  # from just before the first envelope point to past shut-in
 t_fit = np.geomspace(t_env[fitted][0], SHUT_IN, 200)
+
+# %%
+plt.figure(dpi=100, constrained_layout=True)
+plt.plot(t_q[shut_in], q[shut_in], color="k", lw=0.8, label="Injection rate")
+plt.plot(
+    t_q[shut_in],
+    m_q * t_q[shut_in],
+    color="r",
+    label=rf"$m_q = {m_q:.2f}$ L/s/day",
+)
+plt.xlabel("Time since first event (days)")
+plt.ylabel("Flow rate (L/s)")
+plt.title("Soultz 1993 (GPK1): up to shut-in")
+plt.legend(loc="upper left")
+plotting.copy_figure()
+plt.show()
+
 
 # %% figure
 
@@ -175,6 +212,9 @@ fig = plt.figure(
 ax_q, ax = fig.subplots(2, 1, sharex=True, height_ratios=(1, 3))
 
 ax_q.plot(t_q[t_q > 0], q[t_q > 0], color="k", lw=0.8)
+RAMP_LABEL = rf"$m_Q t$, $m_Q = {m_q:.1f}$ l/s/day"
+ax_q.plot(t_fit, m_q * t_fit, color="C1", ls="--", lw=1, label=RAMP_LABEL)
+ax_q.legend(loc="upper left", frameon=False, fontsize="x-small")
 ax_q.axvspan(SHUT_IN, T_MAX, color="0.93", lw=0)  # not fitted
 ax_q.set(ylabel="$Q$ (l/s)", ylim=(0, 45))
 
@@ -184,6 +224,7 @@ ENV_LABEL = rf"Envelope ({PERCENTILE}\%)"
 ax.scatter(t_env, r_env, s=10, color="k", label=ENV_LABEL)
 FIT_LABEL = r"$a t^{1/2} + b t^{7/8}$"
 ax.plot(t_fit, front_model(t_fit, a, b), color="C0", lw=1.5, label=FIT_LABEL)
+ax.plot(t_fit, a_sq * np.sqrt(t_fit), color="C3", lw=1.5, label=r"$a t^{1/2}$")
 ax.axvline(t_star, color="0.1", ls="--", lw=0.8)
 ax.annotate(
     rf"$t_* = {t_star:.2f}$ d",
@@ -209,7 +250,8 @@ for axis in (ax.xaxis, ax.yaxis):
     axis.set_minor_formatter(mticker.NullFormatter())
 ax.set_yticks([50, 100, 200, 500, 1000])
 ax.legend(
-    loc="upper left", fontsize="small", frameon=True, framealpha=1, edgecolor="none"
+    loc="upper left",
+    fontsize="x-small",
 )
 
 fig.canvas.draw_idle()
@@ -217,7 +259,8 @@ plt.pause(0.01)
 
 # %%
 
-plotting.save_figure(fig, "soultz-radial-crossover", ext="pdf")
+# plotting.save_figure(fig, "soultz-radial-crossover", ext="pdf")
+# plotting.copy_figure(fig)
 
 # %% same figure, linear axes
 
@@ -229,6 +272,8 @@ fig_lin = plt.figure(
 ax_q_lin, ax_lin = fig_lin.subplots(2, 1, sharex=True, height_ratios=(1, 3))
 
 ax_q_lin.plot(t_q[t_q > 0], q[t_q > 0], color="k", lw=0.8)
+ax_q_lin.plot(t_fit_lin, m_q * t_fit_lin, color="C1", ls="--", lw=1, label=RAMP_LABEL)
+ax_q_lin.legend(loc="upper left", frameon=False, fontsize="x-small")
 ax_q_lin.axvspan(SHUT_IN, T_MAX, color="0.93", lw=0)  # not fitted
 ax_q_lin.set(ylabel="$Q$ (l/s)", ylim=(0, 45))
 
@@ -238,16 +283,17 @@ ax_lin.scatter(t_env, r_env, s=10, color="k", label=ENV_LABEL)
 ax_lin.plot(
     t_fit_lin, front_model(t_fit_lin, a, b), color="C0", lw=1.5, label=FIT_LABEL
 )
+ax_lin.plot(t_fit_lin, a_sq * np.sqrt(t_fit_lin), color="C3", lw=1.5)
 ax_lin.axvline(t_star, color="0.1", ls="--", lw=0.8)
-ax_lin.annotate(
-    rf"$t_* = {t_star:.2f}$ d",
-    (t_star, 1100),
-    xytext=(3, 0),
-    textcoords="offset points",
-    color="0.1",
-    ha="left",
-    backgroundcolor="1",
-)
+# ax_lin.annotate(
+#     rf"$t_* = {t_star:.2f}$ d",
+#     (t_star, 1100),
+#     xytext=(3, 0),
+#     textcoords="offset points",
+#     color="0.1",
+#     ha="left",
+#     backgroundcolor="1",
+# )
 
 ax_lin.set(
     xlim=(0, T_MAX),
@@ -256,7 +302,7 @@ ax_lin.set(
     ylabel="Distance (m)",
 )
 ax_lin.legend(
-    loc="upper left", bbox_to_anchor=(0, 0.9), frameon=False, fontsize="small"
+    loc="upper left", fontsize="x-small"
 )
 
 fig_lin.canvas.draw_idle()
@@ -264,4 +310,5 @@ plt.pause(0.01)
 
 # %%
 
-plotting.save_figure(fig_lin, "soultz-radial-crossover-linear", ext="pdf")
+# plotting.save_figure(fig_lin, "soultz-radial-crossover-linear", ext="pdf")
+plotting.copy_figure(fig_lin)

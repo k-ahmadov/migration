@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.axes import Axes
 
 from fracinj import analysis, io, paths, physics, plotting
 
@@ -19,14 +20,14 @@ def marker_style(i, p):
         "ms": 3.5,
         "ls": "none",
         "markevery": 0.05,
-        "label": rf"$m_\mathsf{{q}}={plotting.sci_latex(p.m_q)}\,\mathsf{{m^2/s}}$",
+        "label": rf"$m_\mathrm{{q}}={plotting.sci_latex(p.m_q)}\,\mathrm{{m^2/s}}$",
     }
 
 
-def annotate_tc(ax: plt.Axes, y: float) -> None:
+def annotate_tc(ax: Axes, y: float) -> None:
     ax.axvline(1, color="tab:gray", ls="--")
     ax.annotate(
-        r"$\hat{t}_{\mathsf{c}}=1$",
+        r"$\hat{t}_{\mathrm{c}}=1$",
         (1, y),
         color="tab:gray",
         ha="center",
@@ -98,7 +99,7 @@ plotting.slope_triangle(
     ax1, x0=t_nd[20], y0_data=rigid_p_inj[20], slope=p_inj_rigid.alpha_ana, dx_log=0.7
 )
 ax1.annotate(
-    r"Rigid, $\theta_0 k_{\mathsf{n}} m_{\mathsf{q}} \sqrt{ t^{3}/D }$",
+    r"Rigid, $\theta_0 k_{\mathrm{n}} m_{\mathrm{q}} \sqrt{ t^{3}/D }$",
     xy=(t_nd[50], rigid_p_inj[50]),
     xytext=(40, 45),
     textcoords="offset points",
@@ -116,7 +117,7 @@ plotting.slope_triangle(
     inverse=True,
 )
 ax1.annotate(
-    r"Soft, $\theta_0 k_{\mathsf{n}} \left( m_{\mathsf{q}}^{2} t^{3} / a \right)^{1/5}$",
+    r"Soft, $\theta_0 k_{\mathrm{n}} \left( m_{\mathrm{q}}^{2} t^{3} / a \right)^{1/5}$",
     xy=(t_nd[-50], soft_p_inj[-50]),
     xytext=(0, -40),
     textcoords="offset points",
@@ -131,7 +132,7 @@ plotting.slope_triangle(
     ax2, x0=t_nd[10], y0_data=rigid_front[10], slope=front_rigid.alpha_ana, dx_log=0.7
 )
 ax2.annotate(
-    r"Rigid, $\zeta_{\mathsf{f}} \sqrt{ D t }$",
+    r"Rigid, $\zeta_{\mathrm{f}} \sqrt{ D t }$",
     xy=(t_nd[50], rigid_front[50]),
     xytext=(10, 30),
     textcoords="offset points",
@@ -149,7 +150,7 @@ plotting.slope_triangle(
     inverse=True,
 )
 ax2.annotate(
-    r"Soft, $\zeta_{\mathsf{f}} \left( a m_{\mathsf{q}}^{3} t^{7} \right)^{1/5}  $",
+    r"Soft, $\zeta_{\mathrm{f}} \left( a m_{\mathrm{q}}^{3} t^{7} \right)^{1/5}  $",
     xy=(t_nd[-30], soft_front[-30]),
     xytext=(-10, -50),
     textcoords="offset points",
@@ -163,7 +164,7 @@ for ax in (ax1, ax2):
     ax.set(xlabel=r"Dimensionless time $\hat{t}$", xscale="log", yscale="log")
     ax.legend(handles=[l_ana])
 ax1.set(ylabel=r"Dimensionless pressure $\hat{p}$")
-ax2.set(ylabel=r"Dimensionless front $\hat{x}_{\mathsf{f}}$")
+ax2.set(ylabel=r"Dimensionless front $\hat{x}_{\mathrm{f}}$")
 
 fig.canvas.draw_idle()
 plt.pause(0.01)

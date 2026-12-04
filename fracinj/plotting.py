@@ -1,6 +1,9 @@
 """Matplotlib helpers shared across the figure scripts."""
 
+import os
+import subprocess
 from collections.abc import Callable
+from io import BytesIO
 from pathlib import Path
 
 import matplotlib.figure
@@ -20,6 +23,21 @@ def save_figure(fig, name: str, *, ext: str = "eps", overleaf: bool = False) -> 
     path = paths.figure_path(name, ext=ext, overleaf=overleaf)
     fig.savefig(path)
     return path
+
+
+def copy_figure(fig=None, *, dpi: int = 300) -> None:
+    """Copy ``fig`` (default: the current figure) to the clipboard as a PNG.
+
+    Uses ``wl-copy`` on Wayland and ``xclip`` on X11.
+    """
+    fig = plt.gcf() if fig is None else fig
+    buf = BytesIO()
+    fig.savefig(buf, format="png", dpi=dpi, bbox_inches="tight")
+    if os.environ.get("WAYLAND_DISPLAY"):
+        cmd = ["wl-copy", "--type", "image/png"]
+    else:
+        cmd = ["xclip", "-selection", "clipboard", "-t", "image/png"]
+    subprocess.run(cmd, input=buf.getvalue(), check=True)
 
 
 def slope_triangle(

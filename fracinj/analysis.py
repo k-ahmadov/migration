@@ -75,7 +75,7 @@ class Regime:
     coefficient: Callable[[Parameters], float]
     # TODO: determine theta0 from the similarity ODE solver.
     # None means no analytical p_inj amplitude is available for this regime.
-    theta0: float | None
+    theta0: float
 
     @property
     def _np2(self) -> float:

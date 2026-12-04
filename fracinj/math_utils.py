@@ -1,11 +1,14 @@
 """Small numerical helpers: power-law fitting and crossover functions."""
 
 from functools import partial
+from typing import Literal
 
 import numpy as np
-from scipy.optimize import curve_fit
+from scipy.optimize import curve_fit, least_squares, nnls
 
 from fracinj.types import Vector
+
+type Misfit = Literal["absolute", "weight", "relative", "log"]
 
 
 def power_law(t, A, alpha):
@@ -30,6 +33,46 @@ def fit_power_law_fixed_exponent(t: Vector, y: Vector, exponent: float) -> float
     """Fit only the prefactor ``A`` of ``y = A * t**exponent``."""
     (A,), _ = curve_fit(partial(power_law, alpha=exponent), t, y, p0=(np.max(y),))
     return A
+
+
+def fit_power_sum(
+    t: Vector, y: Vector, exponents: tuple[float, ...], method: Misfit = "weight"
+) -> np.ndarray:
+    """Non-negative prefactors ``c`` of ``y = sum_i c_i t**exponents[i]``.
+
+    The exponents are fixed, so the model is linear in ``c``. ``method`` sets
+    how the residual ``r = y - model`` is weighted:
+
+    - ``"absolute"``: ``sum r^2``. Every point has the same error in units of
+      ``y``, so the largest values dominate.
+    - ``"weight"``: ``sum r^2 / y`` (Poisson-like, error ~ sqrt(y)); between
+      absolute and relative.
+    - ``"relative"``: ``sum (r / y)^2``. Error ~ y, so every point counts
+      the same in proportion.
+    - ``"log"``: ``sum (log y - log model)^2``, the exact multiplicative-error
+      fit; nonlinear, started from the relative fit.
+
+    The first three are non-negative linear least squares (unique, no starting
+    guess). ``y`` must be > 0 for all methods but ``"absolute"``.
+    """
+    t, y = np.asarray(t, float), np.asarray(y, float)
+    design = np.column_stack([t**e for e in exponents])
+    if method == "absolute":
+        return nnls(design, y)[0]
+    if method == "weight":
+        w = 1 / np.sqrt(y)
+        return nnls(design * w[:, None], y * w)[0]
+    if method in ("relative", "log"):
+        c = nnls(design / y[:, None], np.ones_like(y))[0]
+        if method == "relative":
+            return c
+        res = least_squares(
+            lambda c: np.log(design @ c) - np.log(y),
+            np.maximum(c, 1e-6 * c.max()),
+            bounds=(0, np.inf),
+        )
+        return res.x
+    raise ValueError(f"unknown method {method!r}")
 
 
 def crossover(
@@ -94,8 +137,26 @@ def fit_crossover_to_data(
 
     return popt, perr
 
-def compute_r_squared(y_data, y_pred):
-    residuals = y_data - y_pred
-    ss_res = np.sum(residuals**2)
-    ss_tot = np.sum((y_data - np.mean(y_data))**2)
-    return 1 - (ss_res / ss_tot)
+def compute_r_squared(y_data, y_pred, method: Misfit = "absolute") -> float:
+    """Coefficient of determination R^2 = 1 - SS_res / SS_tot.
+
+    ``method`` weights the sums as ``fit_power_sum`` weights its misfit, so
+    R^2 is measured in the sense the fit minimised:
+
+    - ``"absolute"``: plain R^2, ``SS = sum (y - .)^2``.
+    - ``"weight"``: weights ``1/y``.
+    - ``"relative"``: weights ``1/y^2``.
+    - ``"log"``: plain R^2 of ``log y`` against ``log y_pred``.
+
+    Weighted sums use the weighted mean of ``y`` in ``SS_tot``.
+    """
+    y, y_hat = np.asarray(y_data, float), np.asarray(y_pred, float)
+    if method == "log":
+        y, y_hat, w = np.log(y), np.log(y_hat), np.ones_like(y)
+    else:
+        w = {"absolute": np.ones_like(y), "weight": 1 / y, "relative": 1 / y**2}[
+            method
+        ]
+    ss_res = np.sum(w * (y - y_hat) ** 2)
+    ss_tot = np.sum(w * (y - np.average(y, weights=w)) ** 2)
+    return 1 - ss_res / ss_tot
