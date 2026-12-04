@@ -32,6 +32,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
 import pandas as pd
+from scipy.optimize import nnls
 
 from fracinj import paths, plotting  # noqa: F401
 
@@ -116,3 +117,103 @@ plt.pause(0.01)
 # %%
 
 # plotting.save_figure(fig, "basel-whp", ext="pdf")
+
+# %% harmonic-sum fit: 1/p = 1/(A t^(3/2)) + 1/(B t^(3/5))
+#
+# The 1D ramp model's injection pressure follows the smaller of its rigid
+# (~t^(3/2)) and soft (~t^(3/5)) branches; their harmonic sum describes both and
+# the transition (``explore/ramp_injection/pressure_inj.py``; no log factors in
+# 1D). 1/p is linear in (1/A, 1/B), so they are fitted by non-negative least
+# squares on the relative misfit sum (1 - p model)^2 (unique solution, no
+# starting guess), as in ``explore/radial/soultz_whp.py``.
+#
+# In the model's units the branches are 0.752 t^(3/2) and 1.144 t^(3/5), so they
+# cross at t_x = (1.144 / 0.752)^(10/9) t_* = 1.59 t_*: with the front t_* the
+# model predicts the pressure crossover at 1.59 T_STAR_SEISMIC.
+#
+# Fitted: injection up to the rate cut, without the 0.3-0.75 d decline (not a
+# ramp response), in hourly medians so that dense stretches do not dominate.
+# Time counted from T_ORIGIN (days since injection start; the front fit in
+# basel_crossover.py also uses the injection start).
+
+ALPHA_P, BETA_P = 3 / 2, 3 / 5  # rigid and soft pressure exponents (1D ramp)
+T_X_OVER_T_STAR_P = (1.1443 / (4 / (3 * np.sqrt(np.pi)))) ** (1 / (ALPHA_P - BETA_P))
+BIN = 1 / 24  # days: hourly medians
+T_ORIGIN = 0.0  # days since injection start
+
+
+def fit_harmonic(t, p, alpha=ALPHA_P, beta=BETA_P):
+    """A, B >= 0 of 1/p = 1/(A t^alpha) + 1/(B t^beta), relative misfit.
+
+    A (or B) is inf when NNLS puts that branch's 1/A (1/B) at zero, i.e. the
+    data show no sign of it.
+    """
+    design = np.column_stack([t**-alpha, t**-beta]) * p[:, None]
+    (c1, c2), _ = nnls(design, np.ones_like(p))
+    with np.errstate(divide="ignore"):
+        return 1 / c1, 1 / c2
+
+
+def harmonic(t, A, B, alpha=ALPHA_P, beta=BETA_P):
+    return 1 / (1 / (A * t**alpha) + 1 / (B * t**beta))
+
+
+t_o = t - T_ORIGIN  # days since the origin
+decline = (t > EARLY[1]) & (t < LATE_START)
+in_fit = injecting & (t_o > 0) & (t < rate_cut) & ~decline
+binned = pd.DataFrame(
+    {"bin": np.floor(t_o[in_fit] / BIN).astype(int), "t": t_o[in_fit], "p": whp[in_fit]}
+).groupby("bin").median()
+t_h, p_h = binned["t"].to_numpy(), binned["p"].to_numpy()
+
+A_p, B_p = fit_harmonic(t_h, p_h)
+t_x_p = (B_p / A_p) ** (1 / (ALPHA_P - BETA_P))  # the branches cross
+T_STAR_O = T_STAR_SEISMIC - T_ORIGIN
+resid_p = np.log(p_h) - np.log(harmonic(t_h, A_p, B_p))
+print(f"WHP = 1 / (1/({A_p:.3g} t^3/2) + 1/({B_p:.3g} t^3/5)) bar, "
+      f"t in days since {T_ORIGIN:g} d after injection start")
+print(f"branches cross at t_x = {t_x_p:.2f} d; model with the front t_*: "
+      f"{T_X_OVER_T_STAR_P:.2f} t_* = {T_X_OVER_T_STAR_P * T_STAR_O:.2f} d")
+print(f"rms misfit (log) = {np.sqrt(np.mean(resid_p**2)):.3f}, {len(t_h)} hourly medians")
+
+# %% figure: WHP with the harmonic fit and its branches
+
+t_line = np.geomspace(t_h[0], t_h[-1], 200)
+
+fig_h = plt.figure(figsize=(CW, 1.5 * CW / GR), dpi=300, layout="constrained",
+                   clear=True, num=2)
+ax_qh, ax_h = fig_h.subplots(2, 1, sharex=True, height_ratios=(1, 3))
+
+ax_qh.plot(t_o[t_o > 0], q[t_o > 0], color="k", lw=0.8)
+ax_qh.set(ylabel="$Q$ (l/s)", ylim=(0, 65))
+
+shown = injecting & (t_o > 0)
+ax_h.plot(t_o[shown], whp[shown], ".", ms=1, color="0.75", rasterized=True, label="WHP")
+ax_h.plot(t_h, p_h, ".", ms=2.5, color="k", label="Hourly median (fitted)")
+ax_h.plot(t_line, harmonic(t_line, A_p, B_p), color="C0", lw=1.5,
+          label=r"$1/p = 1/(A t^{3/2}) + 1/(B t^{3/5})$")
+if np.isfinite(A_p):
+    ax_h.plot(t_line, A_p * t_line**ALPHA_P, color="tab:gray", ls=":", lw=1.2,
+              label=r"$A t^{3/2}$")
+if np.isfinite(B_p):
+    ax_h.plot(t_line, B_p * t_line**BETA_P, color="tab:gray", ls="--", lw=1.2,
+              label=r"$B t^{3/5}$")
+ax_h.axvline(T_STAR_O, color="0.1", ls="--", lw=0.8)
+ax_h.annotate(rf"front $t_* = {T_STAR_O:.2f}$ d", (T_STAR_O, 7), xytext=(-3, 0),
+              textcoords="offset points", color="0.1", ha="right",
+              backgroundcolor="1", fontsize="x-small")
+
+ax_h.set(xscale="log", yscale="log", xlim=(0.005, 8), ylim=(5, 400),
+         xlabel=f"Time since {T_ORIGIN:g} d after injection start (days)"
+         if T_ORIGIN else "Time since injection start (days)",
+         ylabel="Wellhead pressure (bar)")
+for axis in (ax_h.xaxis, ax_h.yaxis):
+    axis.set_major_formatter(mticker.FormatStrFormatter("%g"))
+ax_h.legend(loc="upper left", frameon=False, fontsize="x-small")
+
+fig_h.canvas.draw_idle()
+plt.pause(0.01)
+
+# %%
+
+# plotting.save_figure(fig_h, "basel-whp-harmonic", ext="pdf")
