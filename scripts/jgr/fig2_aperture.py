@@ -195,6 +195,6 @@ fig.canvas.draw_idle()
 plt.pause(0.01)
 
 # %%
-# plotting.save_figure(fig, "similarity-inset", ext="pdf")
+plotting.save_figure(fig, "fig2-aperture", ext="pdf", subdir="jgr")
 
 # fig.savefig("similarity-inset.eps")

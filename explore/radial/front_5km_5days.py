@@ -1,6 +1,6 @@
 """Which (k_n, w_i, m_q) make a radial ramp front reach L = 5 km in T = 5 days?
 
-Front model as in ``soultz_crossover.py`` (sum of the rigid and soft asymptotes):
+Front model as in ``explore/field_data/soultz/crossover.py`` (sum of the rigid and soft asymptotes):
 
     ell(t) = ETA_F sqrt(D t) + ZETA_F k^(1/8) m_pq^(3/8) t^(7/8),
 

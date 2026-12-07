@@ -1,0 +1,148 @@
+%% Geothermal Energy (Springer) manuscript, from the Springer Nature LaTeX
+%% template v3.1 (December 2024), ``sn-article.tex''. Submit as one .tex file.
+%%
+%% Figures: ../../scripts/geot/figN_*.py -> ../../figures/geot -> figures/
+%% Reference style: sn-mathphys-num (template default); the other styles are in
+%% bst/ -- copy the chosen .bst next to this file and change the class option.
+
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{siunitx}%
+
+\raggedbottom
+
+\begin{document}
+
+\title[Fracture opening controls seismicity fronts and wellhead pressure]{Pressure-dependent
+fracture opening controls seismicity fronts and wellhead pressure:
+Soultz-sous-For\^ets 1993}
+
+\author*[1]{\fnm{First} \sur{Author}}\email{first.author@example.org}
+\author[1]{\fnm{Second} \sur{Author}}
+
+\affil*[1]{\orgdiv{Department}, \orgname{Organization}, \orgaddress{\city{City},
+\country{Country}}}
+
+\abstract{Abstract.}
+
+\keywords{fluid injection, fracture opening, normal stiffness, seismicity
+migration, wellhead pressure, Soultz-sous-For\^ets}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\section{Model}\label{sec:model}
+
+Figure~\ref{fig:schematic} sketches the model and Table~\ref{tab:params} lists
+the parameters fitted to the Soultz 1993 stimulation.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1-schematic.pdf}
+\caption{Radial model of injection into a pre-existing fracture, with the shapes
+of the Soultz model (Table~\ref{tab:params}) ten days after the start of
+injection. (a) Plan view of the fracture plane: fluid overpressure around the
+injection well and the tensile stress front (dashed), where seismicity is
+expected. (b) Section through the well: overpressure in the fluid-filled part of
+the fracture (above the plane, to scale) and the induced normal-stress change on
+the plane (own scale; compression drawn downward, the much smaller tensile lobe
+at the front upward and exaggerated).}\label{fig:schematic}
+\end{figure}
+
+\begin{table}[h]
+\caption{Parameters of the radial model fitted to the Soultz 1993 seismicity
+front and wellhead pressure.}\label{tab:params}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llr}
+\toprule
+Parameter & Symbol & Value \\
+\midrule
+Normal stiffness of the fracture & $k_n$ & \qty{110}{GPa/m} \\
+Initial hydraulic aperture & $w_i$ & \qty{17.4}{\micro m} \\
+Initial hydraulic diffusivity, $k_n w_i^3 / 12\mu$ & $D$ & \qty{0.048}{m^2/s} \\
+Effective injection ramp & $m$ & \qty{1.34e-11}{m^3/s^2} \\
+\quad fraction of the injected ramp & $m/m_Q$ & \num{4.4e-4} \\
+Crossover (rigid to soft) time & $t_*$ & \qty{4.6}{d} \\
+Wellhead pressure offset & $p_0$ & \qty{64}{bar} \\
+Well radius & $r_w$ & \qty{8}{cm} \\
+Young's modulus & $E$ & \qty{60}{GPa} \\
+Poisson's ratio & $\nu$ & \num{0.25} \\
+Fluid viscosity & $\mu$ & \qty{1}{mPa.s} \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\section{Radial ramp injection}\label{sec:radial}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2-radial-profiles.pdf}
+\caption{Radial ramp injection ($k_n = \qty{200}{GPa/m}$, $w_i =
+\qty{10}{\micro m}$), profiles at five injection times: (a) fluid overpressure,
+(b) fracture opening $w - w_i$ and (c) induced normal-stress change
+(compression positive), zoomed on the tensile lobe ahead of the pressurised
+zone; triangles mark the stress front.}\label{fig:profiles}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3-type-curves.pdf}
+\caption{Type curves of the radial ramp model for ramps spanning five orders of
+magnitude: (a) stress-front radius and (b) well overpressure against injection
+time. Thick coloured lines: simulations; thin black lines: closed-form composite
+(sum of the front asymptotes, harmonic sum of the pressure asymptotes) with the
+same parameters, no fitting. Circles: crossover time $t_*$.}\label{fig:type-curves}
+\end{figure}
+
+\section{Application to Soultz-sous-For\^ets 1993}\label{sec:soultz}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4-soultz.pdf}
+\caption{Soultz 1993 against the radial model of Table~\ref{tab:params}. (a)
+Injection rate with its linear ramp, and wellhead pressure with the model
+injection pressure plus the offset $p_0$. (b) Event distances, their
+90th-percentile envelope and the model stress front. Also shown: the closed-form
+composite and a linear-diffusion model fitted to the data. Grey: after
+shut-in, not modelled.}\label{fig:soultz}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.5\textwidth]{figures/fig5-q-vs-whp.pdf}
+\caption{Soultz 1993: wellhead pressure against injection rate up to shut-in,
+coloured by time, with the model (plus $p_0$), the closed-form composite and the
+fitted linear-diffusion model.}\label{fig:q-whp}
+\end{figure}
+
+\section{Discussion}\label{sec:discussion}
+
+\section{Conclusions}\label{sec:conclusions}
+
+\backmatter
+
+\bmhead{Acknowledgements}
+
+\section*{Declarations}
+
+\begin{itemize}
+\item Funding
+\item Competing interests
+\item Data availability
+\item Code availability
+\item Author contribution
+\end{itemize}
+
+\bibliography{references}
+
+\end{document}

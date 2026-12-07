@@ -1,6 +1,6 @@
 """Basel 2006 wellhead pressure vs the 1D ramp model: a rough check.
 
-Basel counterpart of ``explore/radial/soultz_whp.py``, compared with 1D (plane)
+Basel counterpart of ``explore/field_data/soultz/whp.py``, compared with 1D (plane)
 flow. For a linear ramp the 1D injection pressure grows as (``fracinj.analysis``
 table, p_inj = (1 + 2i)/(n + 2) with i = 1)
 
@@ -125,7 +125,7 @@ plt.pause(0.01)
 # the transition (``explore/ramp_injection/pressure_inj.py``; no log factors in
 # 1D). 1/p is linear in (1/A, 1/B), so they are fitted by non-negative least
 # squares on the relative misfit sum (1 - p model)^2 (unique solution, no
-# starting guess), as in ``explore/radial/soultz_whp.py``.
+# starting guess), as in ``explore/field_data/soultz/whp.py``.
 #
 # In the model's units the branches are 0.752 t^(3/2) and 1.144 t^(3/5), so they
 # cross at t_x = (1.144 / 0.752)^(10/9) t_* = 1.59 t_*: with the front t_* the

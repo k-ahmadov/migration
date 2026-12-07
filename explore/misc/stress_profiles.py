@@ -187,7 +187,7 @@ plt.pause(0.01)
 
 CW, GR = 3.4, 1.618
 fig = plt.figure(
-    figsize=(CW, CW / GR), dpi=150, layout="constrained", clear=True, num=1
+    figsize=(CW, CW / GR), dpi=150, layout="constrained", clear=True, num=2
 )
 ax = fig.subplots()
 ax.plot(run.t / T_STAR, ell, "C6.", ms=1)

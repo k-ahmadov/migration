@@ -9,7 +9,7 @@ The radial ramp model predicts an injection pressure growing as
 with a power law in an early and a late window chosen from the WHP itself, with
 time counted from the start of injection (first rate above 0.05 l/s,
 1993-09-01 13:08 local); the t_* found from the seismicity front
-(``soultz_crossover.py``: 9.46 d since the first event, fitted with t = 0 at
+(``crossover.py``: 9.46 d since the first event, fitted with t = 0 at
 the first event) is only shown for reference, shifted to this origin.
 
 Caveats, not modelled: WHP is not the downhole overpressure (friction losses
@@ -33,7 +33,7 @@ HYDRAULIC = (
 )
 CATALOGUE_T0 = pd.Timestamp("1993-09-02 16:19:11.72")  # first event, local time
 Q_START = 0.05  # l/s: injection starts when the rate first exceeds this
-T_STAR_FIRST_EVENT = 9.46  # days since the first event, from soultz_crossover.py
+T_STAR_FIRST_EVENT = 9.46  # days since the first event, from crossover.py
 T_SOFT = 1.3  # days since injection start: WHP growth slows down (soft-like) from here
 
 # %% data: time since injection start, drop shut-in and zero-rate samples
@@ -115,7 +115,7 @@ plt.pause(0.01)
 # laws (log factors absorbed into A, B) describes both and the transition
 # (``explore/radial/pressure_inj.py``). 1/p is linear in (1/A, 1/B), so they are
 # fitted by non-negative least squares on the relative misfit sum (1 - p model)^2
-# (unique solution, no starting guess), as the front in ``soultz_crossover.py``.
+# (unique solution, no starting guess), as the front in ``crossover.py``.
 #
 # Same time origin as the front fit (first event) so the crossover times can be
 # compared; only the ramp is fitted (up to RAMP_END, not the ~3 days at
@@ -125,7 +125,7 @@ plt.pause(0.01)
 # biases the crossover early.
 
 ALPHA_P, BETA_P = 1.0, 0.25  # rigid and soft pressure exponents (radial ramp)
-RAMP_END_FIRST_EVENT = 12.05  # days since the first event (soultz_crossover.py)
+RAMP_END_FIRST_EVENT = 12.05  # days since the first event (crossover.py)
 BIN = 1 / 24  # days: hourly medians
 
 

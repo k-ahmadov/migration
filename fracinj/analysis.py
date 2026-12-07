@@ -276,7 +276,7 @@ def analyze_front(
     *,
     window: Window = "all",
     threshold: Vector | None = None,
-    stress_front: bool = False,
+    stress_front: bool = True,
     slc: slice | None = None,
 ) -> Fit:
     """Fit the front position history, empirically.

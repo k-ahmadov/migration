@@ -1,3 +1,17 @@
+"""Fig. 5: dimensionless stress front (a) and injection pressure (b), planar ramp.
+
+Units t_c, x_c, w_c = w_i of ``physics.ramp_rate_fixed_aperture_cubic``; the
+pressure is scaled by p_c = k_n w_i. Both panels carry the analytical asymptotes
+(no fitting):
+
+    front:  ell / x_c = ETA_F t^(1/2) (rigid),  ZETA_F t^(7/5) (soft), drawn as their sum
+    p_inj:  p / p_c = THETA_R t^(3/2) (rigid),  THETA_S t^(3/5) (soft), drawn as the
+            harmonic sum 1/p = 1/p_rigid + 1/p_soft
+
+The rigid pressure branch grows faster, so the runs follow the smaller one and the
+harmonic sum (not the sum) is the composite (``explore/ramp_injection/pressure_inj.py``).
+"""
+
 import sys
 
 import matplotlib.pyplot as plt
@@ -12,6 +26,8 @@ from run_simulation import default_parameters, run_simulation  # pyright: ignore
 COLUMN_WIDTH = 3.25  # in
 MARKERS = ["o", "s", "^", "D", "v", "p", "<", ">"]
 ALPHA, BETA = 1 / 2, 7 / 5  # planar ramp front: rigid t^(1/2), soft t^(7/5)
+THETA_R, THETA_S = analysis.THETA0_RIGID_RAMP, analysis.THETA0_SOFT_RAMP  # 0.752, 1.144
+ALPHA_P, BETA_P = 3 / 2, 3 / 5  # planar ramp p_inj: rigid t^(3/2), soft t^(3/5)
 
 # analytical asymptotes in the t_c, x_c units used here (x_c^2 = D t_c):
 #   rigid: ell / x_c = ZETA_F t_hat^(1/2), ZETA_F = 2 eta_f = 1.343, the most
@@ -98,25 +114,42 @@ print(
     f"asymptotes cross at t_hat = {T_CROSS:.3g}"
 )
 
-# %%
+# %% injection pressure, same runs and units, with p_c = k_n w_c
 
+# drop the steps before the front is resolved (as in (a)): there the source cell
+# of the coarse long-domain runs does not resolve the pressure either
+pressures = []  # (t / t_c, p_inj / (k_n w_c)) per run
+for run, res, sc in zip(runs, results_front, scales):
+    fit = analysis.analyze_p_inj(run)
+    resolved = (res.t > 0) & (res.y > 2 * abs(run.x_sc[1] - run.x_sc[0]))
+    keep = fit.t >= res.t[resolved].min()
+    pressures.append((fit.t[keep] / sc.t_c, fit.y[keep] / (run.params.k_n * sc.w_c)))
+t_pp = np.concatenate([t for t, _ in pressures])
+p_pp = np.concatenate([p for _, p in pressures])
+t_nd_p = np.geomspace(t_pp.min(), t_pp.max(), 300)
+rigid_p = THETA_R * t_nd_p**ALPHA_P
+soft_p = THETA_S * t_nd_p**BETA_P
+p_harm = 1 / (1 / rigid_p + 1 / soft_p)
+
+# %% figure
 
 CW, GR = 3.25, 1.618
 fig = plt.figure(
-    figsize=(1.5 * CW, CW / GR),
+    figsize=(2 * CW, 1.05 * CW / GR),
     dpi=150,
     layout="constrained",
     clear=True,
     num=2,
 )
-ax = fig.subplots()
+ax, ax_p = fig.subplots(1, 2)
 
 handles = []
-for i, (run, rf, sc) in enumerate(zip(runs, results_front, scales)):
+for i, (run, rf, sc, pr) in enumerate(zip(runs, results_front, scales, pressures)):
     resolved = (rf.t > 0) & (rf.y > 2 * abs(run.x_sc[1] - run.x_sc[0]))  # as in the fit
     (h,) = ax.plot(
         rf.t[resolved] / sc.t_c, rf.y[resolved] / sc.x_c, **marker_style(i, run.params)
     )
+    ax_p.plot(*pr, **marker_style(i, run.params))
     handles.append(h)
 
 (l_cross,) = ax.plot(
@@ -162,6 +195,38 @@ ax.set(
     ylim=(x_pooled.min() / 2, x_pooled.max() * 2),
 )
 ax.legend(handles=[l_asym, l_cross], loc="upper left")
+
+# (b) injection pressure
+(l_harm,) = ax_p.plot(t_nd_p, p_harm, "-", color="C0", lw=1.5, label="Harmonic sum")
+(l_asym_p,) = ax_p.plot(t_nd_p, rigid_p, color="k", ls=":", lw=0.8, label="Asymptotes")
+ax_p.plot(t_nd_p, soft_p, color="k", ls=":", lw=0.8)
+i_rigid_p, i_soft_p = 60, -40
+ax_p.annotate(
+    r"$\propto \hat{t}^{3/2}$",
+    xy=(t_nd_p[i_rigid_p], rigid_p[i_rigid_p]),
+    xytext=(-4, 4),
+    textcoords="offset points",
+    ha="right",
+    va="bottom",
+)
+ax_p.annotate(
+    r"$\propto \hat{t}^{3/5}$",
+    xy=(t_nd_p[i_soft_p], soft_p[i_soft_p]),
+    xytext=(4, -4),
+    textcoords="offset points",
+    ha="left",
+    va="top",
+)
+ax_p.axvline(1, color="k", ls="--", lw=0.5, zorder=-1)
+ax_p.set(
+    xlabel=r"$\hat{t}$",
+    ylabel=r"$\hat{p}_\mathrm{inj} = p_\mathrm{inj} / k_n w_i$",
+    xscale="log",
+    yscale="log",
+    ylim=(p_pp.min() / 2, p_pp.max() * 2),
+)
+ax_p.legend(handles=[l_asym_p, l_harm], loc="lower right", bbox_to_anchor=(1, 0.12))
+plotting.annotate_panel_labels([ax, ax_p], xy=(0.9, 0.06))
 # one-column m_q legend right of the axes; as a figure legend, constrained
 # layout sizes it to its contents, so the axes take the remaining width.
 # The frame is off, so borderpad (default 0.4) only widens the gap to the axes.
@@ -178,4 +243,4 @@ plt.pause(0.01)
 
 # %%
 
-plotting.save_figure(fig, "fig4-front-dimensionless-1d", ext="pdf")
+plotting.save_figure(fig, "fig5-dimensionless", ext="pdf", subdir="jgr")

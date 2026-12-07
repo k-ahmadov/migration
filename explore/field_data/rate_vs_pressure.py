@@ -34,7 +34,7 @@ q_basel = hyd["flow_rate_Lpm"].to_numpy() / 60  # l/s
 whp = hyd["whp_bar"].to_numpy() / 10  # MPa
 
 # Soultz: from the first rate above 0.05 l/s to shut-in (15.14 d after the first
-# event), zero-rate samples dropped, as in explore/radial/soultz_whp.py
+# event), zero-rate samples dropped, as in explore/field_data/soultz/whp.py
 Q_START = 0.05  # l/s
 FIRST_EVENT = pd.Timestamp("1993-09-02 16:19:11.72")  # local time
 SHUT_IN = FIRST_EVENT + pd.Timedelta(days=15.14)

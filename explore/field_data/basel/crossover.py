@@ -1,6 +1,6 @@
 """1D ramp front model (sum of asymptotes) fitted to the Basel 2006 seismicity front.
 
-Basel counterpart of ``explore/radial/soultz_crossover.py``, compared with the
+Basel counterpart of ``explore/field_data/soultz/crossover.py``, compared with the
 1D (plane) flow instead of the radial one. The 2006 Basel-1 stimulation raised
 the rate in steps from ~0.2 to ~55 l/s over the first ~5 days, i.e. roughly a
 linear ramp. In 1D the ramp front migrates as (``fracinj.analysis`` table)

@@ -18,11 +18,48 @@ from fracinj import io, paths
 from fracinj.types import Field, RateBC, Vector
 
 
-def save_figure(fig, name: str, *, ext: str = "eps", overleaf: bool = False) -> Path:
-    """Save ``fig`` under the project figures directory and return the path."""
-    path = paths.figure_path(name, ext=ext, overleaf=overleaf)
+def save_figure(
+    fig, name: str, *, ext: str = "eps", subdir: str = "", overleaf: bool = False
+) -> Path:
+    """Save ``fig`` under the project figures directory (``figures/<subdir>``)
+    and return the path."""
+    path = paths.figure_path(name, subdir=subdir, ext=ext, overleaf=overleaf)
     fig.savefig(path)
     return path
+
+
+# Springer (Geothermal Energy) figure widths
+MM = 1 / 25.4  # in
+SINGLE_COLUMN, DOUBLE_COLUMN = 84 * MM, 174 * MM
+
+
+def use_engineering_style(font_size: float = 8) -> None:
+    """Plain-matplotlib "engineering" look for the Geothermal Energy figures.
+
+    Undoes the global ``science`` style set in ``fracinj/__init__.py``: no LaTeX,
+    sans-serif text, gridlines, outward ticks and the tab10 colours.
+    """
+    plt.style.use("default")
+    plt.rcParams.update(
+        {
+            "font.size": font_size,
+            "axes.labelsize": font_size,
+            "axes.titlesize": font_size,
+            "legend.fontsize": font_size - 1,
+            "xtick.labelsize": font_size - 1,
+            "ytick.labelsize": font_size - 1,
+            "axes.grid": True,
+            "axes.axisbelow": True,
+            "grid.color": "0.85",
+            "grid.linewidth": 0.5,
+            "axes.linewidth": 0.6,
+            "lines.linewidth": 1.2,
+            "legend.framealpha": 0.9,
+            "legend.edgecolor": "0.8",
+            "legend.fancybox": False,
+            "savefig.dpi": 300,
+        }
+    )
 
 
 def copy_figure(fig=None, *, dpi: int = 300) -> None:
