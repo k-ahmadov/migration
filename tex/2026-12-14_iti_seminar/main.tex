@@ -466,11 +466,239 @@ pre-existing fracture: implications for induced seismicity}
     $\hat\ell = \dfrac{\ell}{L}$,\quad $\hat t = \dfrac{t}{t_*}$
 
     \vspace{0.4em}
-    \onslide<2->{\includegraphics[width=0.62\linewidth]{figures/cp-front-dimensionless.pdf}}
+    % 2 linear axes | 3 + log-log
+    \onslide<2->{%
+        \only<-2>{\includegraphics[width=0.95\linewidth]{figures/cp-front-dimensionless-0.pdf}}%
+        \only<3->{\includegraphics[width=0.95\linewidth]{figures/cp-front-dimensionless-1.pdf}}}
 
-    \onslide<3->{%
+    \onslide<4->{%
         \normalsize $\hat\ell = \zeta_f\, \hat t^{1/2}$ in both regimes: only the
         prefactor $\zeta_f$ depends on stiffness}
+
+    % hinge to the ramp section: recalls the Soultz rate vs WHP and beta-sites slides
+    \onslide<5->{%
+        \vspace{0.3em}
+        \alert{But} operations control the \textbf{rate}, and increase it
+        (Soultz: rate $\times 6$)\\
+        {\small $\Rightarrow$ $p(0,t)$ is no longer fixed: does the exponent change?}}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Fracture transitions from rigid to soft behavior with time}
+
+    \centering
+    \fcolorbox{tolblue}{white}{\small
+        Linearly increasing rate at the injection point:\;
+        {\color{tolblue}$q(0,t) = m_q\, t$}}
+
+    \vspace{0.6em}
+    % figure: scripts/seminar/lr_aperture_profiles.py (half-space run, m_q = 1e-13)
+    % 1 profiles | 2 + early (rigid) collapse | 3 + late (soft) collapse
+    \only<1>{\includegraphics[width=\linewidth]{figures/lr-aperture-profiles-0.pdf}}%
+    \only<2>{\includegraphics[width=\linewidth]{figures/lr-aperture-profiles-1.pdf}}%
+    \only<3>{\includegraphics[width=\linewidth]{figures/lr-aperture-profiles-2.pdf}}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{The stress front accelerates as the fracture softens}
+
+    % figure: scripts/seminar/lr_stress_profiles.py (half-space run, m_q = 1e-13);
+    % blue line = analytical stress front, prefactors from closed_form
+    % (rigid_stress_front neumann i=1, front_approximation n=3 neumann i=1)
+    % 1 early (rigid) | 2 + late (soft)
+    \centering
+    \only<1>{\includegraphics[width=\linewidth]{figures/lr-stress-profiles-0.pdf}}%
+    \only<2>{\includegraphics[width=\linewidth]{figures/lr-stress-profiles-1.pdf}}
+
+    \vspace{0.3em}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.5\textwidth}
+            \centering
+            {\color{tolblue}$\ell = 1.34\,\sqrt{D_0\, t}$}\\[1mm]
+            {\scriptsize $D_0 = \dfrac{k_n w_0^3}{12\mu}$}
+        \end{column}
+        \begin{column}{0.5\textwidth}<2->
+            \centering
+            {\color{tolblue}$\ell = 0.59\,\left(a\, m_q^3\, t^7\right)^{1/5}$}\\[1mm]
+            {\scriptsize $a = \dfrac{k_n}{12\mu}$}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{All injection rates collapse onto one rigid-to-soft curve}
+
+    % figure: scripts/seminar/lr_dimensionless.py (5 half-space runs, as in the
+    % paper's fig5); 1 markers | 2 + asymptotes, regime shading | 3 + sum / harmonic sum
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.42\textwidth}
+            \small
+            Scales:\\[1mm]
+            {\footnotesize $t_* = (a\, w_0^5/m_q^2)^{1/3}$\\
+            $x_* = \sqrt{D_0\, t_*}$,\quad $p_* = k_n w_0$}
+
+            \vspace{2mm}
+            {\footnotesize 5 rates, $m_q = 10^{-14}$--$10^{-6}$~m$^2$/s$^2$
+            (light $\to$ dark)}
+
+            \vspace{3mm}
+            \onslide<3->{%
+                Front:\\[1mm]
+                {\footnotesize\color{tolblue}
+                    $\hat\ell = 1.34\,\hat t^{1/2} + 0.59\,\hat t^{7/5}$}
+
+                \vspace{3mm}
+                Pressure:\\[1mm]
+                {\footnotesize\color{tolblue}
+                    $\dfrac{1}{\hat p_1} = \dfrac{1}{0.75\,\hat t^{3/2}}
+                    + \dfrac{1}{1.14\,\hat t^{3/5}}$}}
+        \end{column}
+        \begin{column}{0.58\textwidth}
+            \centering
+            \only<1>{\includegraphics[width=\linewidth]{figures/lr-dimensionless-0.pdf}}%
+            \only<2>{\includegraphics[width=\linewidth]{figures/lr-dimensionless-1.pdf}}%
+            \only<3>{\includegraphics[width=\linewidth]{figures/lr-dimensionless-2.pdf}}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Fitting the front model to Basel 2006}
+
+    % figure: scripts/seminar/basel_front_fit.py (75th-percentile envelope, bins of 50
+    % events, as explore/field_data/basel/joint_fit.py; measured ramp; relative least squares)
+    % 1 data + envelope | 2 + fitted front | 3 + conclusion
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.53\textwidth}
+            \small
+            Model (sum of asymptotes):\\
+            {\footnotesize\color{tolblue}
+                $\ell = 1.34\sqrt{D_0\, t} + 0.59\left(a\, m_q^3\, t^7\right)^{1/5}$}\\
+            {\footnotesize $m_q$: measured ramp; unknowns: $k_n$, $w_0$}
+
+            \vspace{2mm}
+            Fit to the envelope of the cloud:\\
+            {\footnotesize
+                Bins of 50 events in time\\
+                $r_j$: 75th percentile of distance in bin $j$\\
+                $\min \sum_j \left(\dfrac{r_j - \ell(t_j)}{r_j}\right)^2$}
+
+            \vspace{2mm}
+            \onslide<2->{%
+                Fit:\\
+                {\footnotesize
+                    \begin{tabular}{@{}l@{\;\;}l@{}}
+                        $k_n \approx 0.8$~Pa/m & (typ.\ GPa/m)\\
+                        $w_0 \approx 9$~cm & (typ.\ 10--100~$\mu$m)\\
+                        $D_0 \approx 0.05$~m$^2$/s & $t_* \approx 3$~d
+                    \end{tabular}}}
+
+            \vspace{2mm}
+            \onslide<3->{\alert{Unrealistic} parameters: opening under the
+                measured rate does not explain the front}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \only<1>{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/basel-front-fit-0.pdf}}%
+            \only<2->{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/basel-front-fit-1.pdf}}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Fitting the pressure model to Basel 2006}
+
+    % figure: scripts/seminar/basel_whp_fit.py (slide version of
+    % explore/field_data/basel/whp_fit.py; hourly WHP medians after 0.8 d, measured ramp,
+    % relative least squares) 1 data | 2 + early-time annotations, fitted medians
+    % | 3 + fitted model, parameters | 4 + conclusion, distance-time panel
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.53\textwidth}
+            \small
+            Model (harmonic sum of asymptotes):\\
+            {\footnotesize\color{tolblue}
+                $\dfrac{1}{p_1} = \dfrac{1}{A\, t^{3/2}} + \dfrac{1}{B\, t^{3/5}}$}\\
+            {\footnotesize $A = \dfrac{0.75\, k_n m_q}{\sqrt{D_0}}$,\quad
+                $B = 1.14\, k_n \left(\dfrac{m_q^2}{a}\right)^{1/5}$}
+
+            \vspace{2mm}
+            \onslide<2->{%
+                Fit hourly medians after 0.8~d only}
+
+            \vspace{2mm}
+            \onslide<3->{%
+                Fit: rigid term vanishes ($A = \infty$), $p_1 = B\, t^{3/5}$\\
+                {\footnotesize
+                    $k_n \approx 27$~GPa/m (realistic), $w_0$ not constrained}}
+
+            \vspace{2mm}
+            \onslide<4->{\alert{But} the same $k_n$ puts the front at
+                $\ell \approx 19$~km at 5.4~d (observed $\approx 0.6$~km)}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \only<1>{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/basel-whp-fit-0.pdf}}%
+            \only<2>{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/basel-whp-fit-1.pdf}}%
+            \only<3>{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/basel-whp-fit-2.pdf}}%
+            \only<4->{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/basel-whp-fit-3.pdf}}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Fitting front and pressure jointly}
+
+    % figure: scripts/seminar/basel_joint_fit.py (front: 75th-percentile envelope;
+    % WHP: hourly medians after 0.8 d; relative misfits, each data set weighted equally;
+    % no pressure offset, m_q free) 1 data | 2 + joint fit, parameters | 3 + m_q remark
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.53\textwidth}
+            \small
+            Same model for both:\\
+            {\footnotesize\color{tolblue}
+                $\ell = 1.34\sqrt{D_0\, t} + 0.59\left(a\, m_q^3\, t^7\right)^{1/5}$\\[1mm]
+                $\dfrac{1}{p_1} = \dfrac{1}{A\, t^{3/2}} + \dfrac{1}{B\, t^{3/5}}$}
+
+            \vspace{2mm}
+            {\footnotesize
+                Unknowns: $k_n$, $w_0$ and $m_q$ (free: effective rate)\\[1mm]
+                $\begin{aligned}
+                    \min\ & \dfrac{1}{N_r} \sum_j \left(\dfrac{r_j - \ell(t_j)}{r_j}\right)^2\\
+                    + & \dfrac{1}{N_p} \sum_k \left(\dfrac{p_k - p_1(t_k)}{p_k}\right)^2
+                \end{aligned}$}
+
+            \vspace{2mm}
+            \onslide<2->{%
+                Fit:\\
+                {\footnotesize
+                    \begin{tabular}{@{}l@{\quad}l@{}}
+                        $k_n \approx 2000$~GPa/m & $w_0 \approx 3~\mu$m\\
+                        $D_0 \approx 0.005$~m$^2$/s & $t_* \approx 0.3$~d
+                    \end{tabular}\\[1mm]
+                    Misfit: front 18\%, pressure 11\%}}
+
+            \vspace{2mm}
+            \onslide<3->{\alert{But} $m_q \approx 4\times10^{-14}$~m$^2$/s$^2$:
+                only 0.03\% of the injected ramp}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \only<1>{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/basel-joint-fit-0.pdf}}%
+            \only<2->{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/basel-joint-fit-1.pdf}}
+        \end{column}
+    \end{columns}
 
 \end{frame}
 

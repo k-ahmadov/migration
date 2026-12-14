@@ -8,7 +8,9 @@ cp-front-definition.pdf
     (twin axis). The front ell(t) is the position of the tensile stress peak
     (``detection.find_stress_front``).
 
-cp-front-dimensionless.pdf
+cp-front-dimensionless-<b>.pdf
+    Linear (left) and log-log (right) axes, same data; one file per slide build,
+    b = 0 linear only, 1 + log-log:
     ell / L against t / t_c for both runs, with the constant-pressure (constant
     injection aperture) scales of ``physics.constant_aperture``:
 
@@ -80,8 +82,9 @@ plt.close(fig)
 
 # %% dimensionless front, both runs
 
-fig, ax = plt.subplots(figsize=(3.2, 2.3), layout="constrained")
+fig, (ax_lin, ax) = plt.subplots(1, 2, figsize=(5.6, 2.3), layout="constrained")
 t_line = np.geomspace(4e-4, 2, 50)
+t_max = 0.0  # last plotted t_hat, for the linear x range
 for name, mfc in (("rigid", "none"), ("soft", "k")):
     run, x, p, sn = load(name)
     prm = run.params
@@ -100,9 +103,15 @@ for name, mfc in (("rigid", "none"), ("soft", "k")):
     t_hat, ell_hat = run.t[:n_keep] / sc.t_c, ell[:n_keep] / prm.L
     j = np.unique(np.searchsorted(t_hat, np.geomspace(t_hat[0], t_hat[-1], 30)))
     j = j[j < n_keep]  # markers evenly spaced in log t
-    ax.plot(t_hat[j], ell_hat[j], "o", ms=3.5, mfc=mfc, mec="k", mew=0.7,
-            label=f"{name} (3DEC)")
+    ax.plot(t_hat[j], ell_hat[j], "o", ms=3.5, mfc=mfc, mec="k", mew=0.7)
     ax.plot(t_line, zeta_f * np.sqrt(t_line), "--", color=TOL_BLUE, lw=1.2, zorder=-1)
+    jl = np.unique(np.searchsorted(t_hat, np.linspace(t_hat[0], t_hat[-1], 15)))
+    jl = jl[jl < n_keep]  # markers evenly spaced in t on the linear axes
+    ax_lin.plot(t_hat[jl], ell_hat[jl], "o", ms=3.5, mfc=mfc, mec="k", mew=0.7,
+                label=f"{name} (3DEC)")
+    ax_lin.plot(np.r_[0, t_line], zeta_f * np.sqrt(np.r_[0, t_line]), "--",
+                color=TOL_BLUE, lw=1.2, zorder=-1)
+    t_max = max(t_max, t_hat[j][-1])
     print(f"{name}: t_c = {sc.t_c:.3g} s, zeta_f = {zeta_f:.3f}, "
           f"t_hat {t_hat[0]:.2g}-{t_hat[-1]:.2g}")
     above = name == "rigid"  # rigid label above its line, soft below
@@ -110,10 +119,23 @@ for name, mfc in (("rigid", "none"), ("soft", "k")):
     ax.text(t_lab, zeta_f * np.sqrt(t_lab) * (1.15 if above else 0.7),
             rf"${zeta_f:.2f}\,\hat{{t}}^{{1/2}}$", color=TOL_BLUE,
             ha="right" if above else "left", va="bottom" if above else "top",
-            fontsize=8)
+            fontsize=11)
 
 ax.set(xscale="log", yscale="log", xlim=(4e-4, 2), ylim=(1e-2, 4),
        xlabel=r"$\hat t = t / t_*$", ylabel=r"$\hat\ell = \ell / L$")
-ax.legend(frameon=False, loc="upper left")
-fig.savefig(OUT / "cp-front-dimensionless.pdf")
+ax_lin.legend(frameon=False, loc="lower right", fontsize=11)  # empty below the soft curve
+ax_lin.set(xlim=(0, 1.05 * t_max), ylim=(0, 1.05), xticks=(0, 0.4, 0.8), yticks=(0, 0.5, 1), xlabel=r"$\hat t = t / t_*$",
+           ylabel=r"$\hat\ell = \ell / L$")
+ax_lin.spines["right"].set_visible(False)
+ax.spines["right"].set_visible(False)
+for a in (ax_lin, ax):
+    a.xaxis.label.set_size(11)
+    a.yaxis.label.set_size(11)
+    a.tick_params(labelsize=11)
+# freeze the layout with both panels in place, so the builds overlay exactly
+fig.canvas.draw()
+fig.set_layout_engine("none")
+for build in (0, 1):
+    ax.set_visible(build == 1)
+    fig.savefig(OUT / f"cp-front-dimensionless-{build}.pdf")
 plt.close(fig)
