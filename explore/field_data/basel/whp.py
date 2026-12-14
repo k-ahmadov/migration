@@ -98,17 +98,17 @@ for name, model_slope, text, dx, ha in [("early", 1.5, r"$t^{3/2}$", -4, "right"
     ax.annotate(text, (tm, pref * tm**slope), xytext=(dx, -8),
                 textcoords="offset points", ha=ha, va="center", color="r")
 
-ax.axvline(T_STAR_SEISMIC, color="0.1", ls="--", lw=0.8)
+# ax.axvline(T_STAR_SEISMIC, color="0.1", ls="--", lw=0.8)
 ax.annotate(rf"$t_* = {T_STAR_SEISMIC:.2f}$ d", (T_STAR_SEISMIC, 15), color="0.1", ha="right",
             backgroundcolor="1")
 
-ax.set(xscale="log", yscale="log", xlim=(0.005, 8), ylim=(5, 400),
+ax.set(xlim=(0.005, 8), ylim=(5, 400), xscale="log", yscale="log",
        xlabel="Time since injection start (days)", ylabel="Wellhead pressure (bar)")
-ax.set_xticks([0.01, 0.1, 1, 5])
-ax.set_yticks([10, 30, 100, 300])
-for axis in (ax.xaxis, ax.yaxis):
-    axis.set_major_formatter(mticker.ScalarFormatter())
-    axis.set_minor_formatter(mticker.NullFormatter())
+# ax.set_xticks([0.01, 0.1, 1, 5])
+# ax.set_yticks([10, 30, 100, 300])
+# for axis in (ax.xaxis, ax.yaxis):
+#     axis.set_major_formatter(mticker.ScalarFormatter())
+#     axis.set_minor_formatter(mticker.NullFormatter())
 ax.legend(loc="upper left", frameon=False, fontsize="small")
 
 fig.canvas.draw_idle()
@@ -137,8 +137,9 @@ plt.pause(0.01)
 # basel_crossover.py also uses the injection start).
 
 ALPHA_P, BETA_P = 3 / 2, 3 / 5  # rigid and soft pressure exponents (1D ramp)
-T_X_OVER_T_STAR_P = (1.1443 / (4 / (3 * np.sqrt(np.pi)))) ** (1 / (ALPHA_P - BETA_P))
-BIN = 1 / 24  # days: hourly medians
+THETA0_S, THETA0_R = 1.1443, (4 / (3 * np.sqrt(np.pi))) 
+T_X_OVER_T_STAR_P = (THETA0_S / THETA0_R) ** (1 / (ALPHA_P - BETA_P))
+BIN =  1 / 24  # days: hourly medians
 T_ORIGIN = 0.0  # days since injection start
 
 
@@ -159,8 +160,8 @@ def harmonic(t, A, B, alpha=ALPHA_P, beta=BETA_P):
 
 
 t_o = t - T_ORIGIN  # days since the origin
-decline = (t > EARLY[1]) & (t < LATE_START)
-in_fit = injecting & (t_o > 0) & (t < rate_cut) & ~decline
+# decline = (t > EARLY[1]) & (t < LATE_START)
+in_fit = injecting & (t_o > LATE_START) & (t < rate_cut)# & ~decline
 binned = pd.DataFrame(
     {"bin": np.floor(t_o[in_fit] / BIN).astype(int), "t": t_o[in_fit], "p": whp[in_fit]}
 ).groupby("bin").median()
@@ -203,7 +204,7 @@ ax_h.annotate(rf"front $t_* = {T_STAR_O:.2f}$ d", (T_STAR_O, 7), xytext=(-3, 0),
               textcoords="offset points", color="0.1", ha="right",
               backgroundcolor="1", fontsize="x-small")
 
-ax_h.set(xscale="log", yscale="log", xlim=(0.005, 8), ylim=(5, 400),
+ax_h.set(xlim=(0.005, 8), ylim=(5, 400), xscale="log", yscale="log", 
          xlabel=f"Time since {T_ORIGIN:g} d after injection start (days)"
          if T_ORIGIN else "Time since injection start (days)",
          ylabel="Wellhead pressure (bar)")

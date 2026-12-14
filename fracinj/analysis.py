@@ -163,6 +163,62 @@ def regime_for(name: RegimeName, rate: Rate = "const") -> Regime:
         raise ValueError(f"no regime {name!r}/{rate!r}; valid: {valid}") from None
 
 
+# --- closed-form front: sum of asymptotes ------------------------------------
+
+
+def front_asymptote(t: Vector | float, params: Parameters, name: RegimeName) -> Vector:
+    """One asymptote ``x_f = zeta_f * (a q^n)^(1/(n(m+1)+2)) * t**beta`` of the front.
+
+    Covers every rate / geometry combination; both are read from ``params``:
+
+        rate      ``q_0`` set -> constant rate (i=0), ``m_q`` set -> ramp (i=1)
+        geometry  ``params.radial`` 0 -> planar 1D (m=0), 1 -> radial (m=1)
+
+    ``name`` picks the regime: "rigid" (n=0, a = D = k_n w_i^3 / (12 mu),
+    zeta_f = most tensile point of the induced stress, ``rigid_stress_front``)
+    or "soft" (n=3, a = k_n / (12 mu), zeta_f from ``front_approximation``).
+    ``t`` in s, result in m. The exponents are
+
+        geometry  rate    rigid   soft
+        planar    const   1/2     4/5
+        planar    ramp    1/2     7/5
+        radial    const   1/2     1/2
+        radial    ramp    1/2     7/8
+
+    Rate convention, as in the solvers: planar ``q`` is per wing and per unit
+    fracture height (e.g. ``Q / (2 H)``); radial ``q`` is the total rate ``Q``,
+    divided here by 2 pi.
+    """
+    q, i = physics._rate_bc(params)
+    radial = physics.is_radial(params)
+    geometry = "radial" if radial else "planar"
+    m = 1 if radial else 0
+    if radial:
+        q = q / (2 * np.pi)
+    if name == "rigid":
+        n, a = 0.0, physics.diffusivity(params)
+        zeta = closed_form.rigid_stress_front("neumann", i=i, geometry=geometry)
+    elif name == "soft":
+        n, a = 3.0, physics.mobility(params)
+        zeta = closed_form.front_approximation(n, "neumann", i=i, geometry=geometry).zeta_front
+    else:
+        raise ValueError(f"name must be 'rigid' or 'soft', got {name!r}")
+    _, beta = closed_form.exponents(n, "neumann", i, geometry)
+    amplitude = (a * q**n) ** (1.0 / (n * (m + 1) + 2))
+    return zeta * amplitude * np.asarray(t, dtype=float) ** beta
+
+
+def front_sum(t: Vector | float, params: Parameters) -> Vector:
+    """Closed-form front: rigid + soft asymptotes (a plain sum, not harmonic).
+
+    Rate (constant / ramp) and geometry (planar 1D / radial) come from
+    ``params``; see :func:`front_asymptote`. ``params`` needs ``k_n``, ``mu``,
+    ``w_i`` and one of ``q_0`` / ``m_q``. With ``w_i = 0`` the rigid term
+    vanishes and only the soft asymptote is left. ``t`` in s, result in m.
+    """
+    return front_asymptote(t, params, "rigid") + front_asymptote(t, params, "soft")
+
+
 # --- fit types ---------------------------------------------------------------
 
 

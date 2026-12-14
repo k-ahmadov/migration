@@ -79,7 +79,7 @@ fig = plt.figure(
 ax1, ax2 = fig.subplots(1, 2)
 
 norm = LogNorm(run.t[ind[0]] / t_c, run.t[ind[-1]] / t_c)
-cmap = plt.get_cmap("viridis")
+cmap = plt.get_cmap("viridis_r")
 for k in ind:
     color = cmap(norm(run.t[k] / t_c))
     zeta, theta = self_similar(
@@ -91,13 +91,13 @@ for k in ind:
         p=run.params,
     )
     ax1.plot(run.x_vert, run.w[k] * 1e6, color=color)
-    ax2.plot(zeta, theta, color=color, lw=0.5)
+    ax2.plot(zeta, theta, color=color, lw=0.8)
 
 ax2.plot(
-    zeta_rig / RIGID.zeta_front, theta_rig / RIGID.theta0, "k:", lw=2, label="Rigid ($n=0$)"
+    zeta_rig / RIGID.zeta_front, theta_rig / RIGID.theta0, "k:", lw=2, label="Rigid"
 )
 ax2.plot(
-    zeta_soft / SOFT.zeta_front, theta_soft / SOFT.theta0, "k--", lw=2, label="Soft ($n=3$)"
+    zeta_soft / SOFT.zeta_front, theta_soft / SOFT.theta0, "k--", lw=2, label="Soft"
 )
 ax2.legend(frameon=False)
 
@@ -112,3 +112,5 @@ fig.colorbar(plt.cm.ScalarMappable(norm, cmap), ax=[ax1, ax2], label="$t / t_c$"
 fig.canvas.draw_idle()
 plt.pause(0.01)
 
+# %%
+fig.savefig("/home/kahmadov/phd/migration/figures/aperture_scaled_by_sum_asymptotes.png", dpi=300)
