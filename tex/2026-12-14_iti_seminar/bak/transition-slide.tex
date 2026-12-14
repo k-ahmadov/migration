@@ -1,0 +1,47 @@
+% Removed from main.tex on 2026-12-14 (off topic).
+% Figures: figures/bak/transition-{peaks,field}.pdf (paths below need bak/ to compile);
+% script: scripts/seminar/transition_stiffness.py; cite key HobdayWorthington2012 is still in references.bib
+
+\begin{frame}
+
+    \frametitle{When does a fracture switch from rigid to soft?}
+
+    % figures: scripts/seminar/transition_stiffness.py (semi-analytical k_n sweep
+    % from ~/phd/coupling, t = 3 s; field data of Hobday & Worthington 2012)
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.54\textwidth}
+            Softer fracture $\Rightarrow$ higher tensile stress peak
+            \[
+                \max(-\sigma_n) \approx
+                \frac{E' P_0\, \mu^{1/2}}{\alpha_p\, k_n^{3/2}\, w_i^{3/2}\, t^{1/2}}
+            \]
+            \vspace{-3mm}
+            {\centering\small $\alpha_p = 7.5$ (fit)\par}
+            \vspace{4mm}
+
+            \onslide<2->{%
+                \textbf{Regimes} (choice):\\[1mm]
+                \begin{tabular}{@{}ll@{}}
+                    {\color{tolred}soft}       & $\max(-\sigma_n) > 3$~bar \\
+                    transition                 & $1$--$3$~bar \\
+                    {\color{tolgreen}rigid}    & $\max(-\sigma_n) < 1$~bar
+                \end{tabular}}
+
+            \vspace{2mm}
+            \onslide<3->{%
+                $\Rightarrow$ transition at $k_n \approx 30$--$60$~GPa/m}
+
+            \vspace{2mm}
+            \onslide<4->{%
+                Observations: \alert{larger fractures are softer}\\
+                {\footnotesize \parencite{HobdayWorthington2012}}}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{figures/transition-peaks.pdf}
+
+            \onslide<4->{\includegraphics[width=\linewidth]{figures/transition-field.pdf}}
+        \end{column}
+    \end{columns}
+
+\end{frame}

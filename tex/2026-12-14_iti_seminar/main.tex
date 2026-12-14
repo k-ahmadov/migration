@@ -1,0 +1,477 @@
+\documentclass{beamer}
+
+\usetheme{default}
+\usecolortheme{dove}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric,calc,decorations.pathmorphing}
+
+% Paul Tol colours (bright scheme), one role each across the deck:
+% blue = fluid / pressure, red = failure / seismicity / highlight,
+% gray = rock; black for everything else
+\definecolor{tolblue}{HTML}{4477AA}
+\definecolor{tolcyan}{HTML}{66CCEE}
+\definecolor{tolgreen}{HTML}{228833}
+\definecolor{tolyellow}{HTML}{CCBB44}
+\definecolor{tolred}{HTML}{EE6677}
+\definecolor{tolpurple}{HTML}{AA3377}
+\definecolor{tolgray}{HTML}{DDDDDD}
+\setbeamercolor{alerted text}{fg=tolred}
+
+\usepackage[backend=biber,style=authoryear,
+	maxcitenames=1,uniquelist=false,uniquename=false]{biblatex}
+\addbibresource{references.bib}
+
+\title{Coupling between fluid pressure and opening during fluid injection into a
+pre-existing fracture: implications for induced seismicity}
+\subtitle{}
+\author{Kamal Ahmadov\inst{1} \and Jean Schmittbuhl\inst{1} \and Thibault Candela\inst{2}}
+\institute{\inst{1}EOST/ITES, University of Strasbourg/CNRS, Strasbourg, France \and
+  \inst{2}Geological Survey of the Netherlands, TNO, Utrecht, the Netherlands}
+\date{\today}
+
+\begin{document}
+
+\frame{\titlepage}
+
+\begin{frame}
+	\frametitle{Industrial activities that induce seismicity}
+	\centering
+	\begin{tikzpicture}
+		\node[anchor=south west,inner sep=0] (img)
+		{\includegraphics[width=\linewidth,height=0.75\textheight,keepaspectratio]{figures/induced-seismicity-diagram.png}};
+		% coordinates normalised to the image: (0,0) bottom left, (1,1) top right
+		\begin{scope}[x={(img.south east)},y={(img.north west)},
+				every path/.style={draw=tolred,ultra thick,rounded corners}]
+			\visible<2->{
+					\draw (0.175,0.293) rectangle (0.327,0.808); % hydraulic fracturing
+					\draw (0.339,0.096) rectangle (0.521,0.887); % enhanced geothermal systems
+					\draw (0.613,0.317) rectangle (0.815,0.845); % wastewater disposal / CO2 storage
+				}
+		\end{scope}
+	\end{tikzpicture}
+
+	{\footnotesize \parencite{MoeinEtAl2023}}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Injection-induced seismicity follows a power-law migration in
+		time}
+
+	\begin{columns}[T]
+		\begin{column}{0.5\textwidth}
+			\textbf{Observation}
+			\begin{itemize}
+				\item Injection-induced seismicity \textbf{migrates}
+
+				\item<2-> They generally follow a \textbf{power-law} behavior $\ell \propto t^{\beta}$
+			\end{itemize}
+
+			\visible<4->{\textbf{Mechanisms}}
+			\begin{itemize}
+				\item<4-> Seismicity is induced by \textbf{Coulomb failure}
+
+				\item<5-> Observed time exponents $\beta$ are then explained by fluid
+				      diffusion, aseismic slip, poro-elastic stress, etc.
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.5\textwidth}
+			\centering
+			\only<1>{\includegraphics[width=\linewidth]{figures/soultz-migration.pdf}}%
+			\only<2>{\includegraphics[width=\linewidth]{figures/soultz-migration-sqrt.pdf}}%
+			\only<3>{\includegraphics[width=\linewidth]{figures/beta-sites.pdf}}%
+			\only<4->{%
+					% fault model: normal fault under vertical sigma_1;
+					% fault direction (0.504, 0.864), normal (0.864, -0.504)
+					\begin{tikzpicture}[>=Stealth, font=\footnotesize, scale=0.8]
+						\draw[fill=tolgray] (0,0) rectangle (2.4,2.4);
+						\visible<5->{\draw[tolblue, line width=4pt, opacity=0.6]
+								(0.75,0.43) -- (1.65,1.97);}
+						\draw[very thick] (0.5,0) -- (1.9,2.4);
+						\draw[->, thick] (1.2,3.0) -- (1.2,2.5) node[pos=0, above] {$\sigma_1$};
+						\draw[->, thick] (1.2,-0.6) -- (1.2,-0.1);
+						\draw[->, thick] (-0.6,1.2) -- (-0.1,1.2) node[pos=0, left] {$\sigma_3$};
+						\draw[->, thick] (3.0,1.2) -- (2.5,1.2);
+						\visible<5->{
+								\node[tolblue, right] at (1.65,1.75) {$p\uparrow$};
+								\draw[->, thick, tolred] (1.134,1.643) -- (0.782,1.039);
+								\draw[->, thick, tolred] (1.266,0.757) -- (1.618,1.361);
+								\node[star, star points=8, fill=tolred, inner sep=1.5pt] at (1.2,1.2) {};
+							}
+					\end{tikzpicture}
+
+					\vspace{2mm}
+					% Mohr diagram: envelope tau = 0.3 + 0.6 sigma_n; circle radius 1
+					% at 3 (stable), shifted by Delta p to 1.443 (tangent at 0.929, 0.858)
+					\begin{tikzpicture}[>=Stealth, font=\footnotesize, scale=0.8]
+						\draw[->] (0,0) -- (4.4,0) node[below] {$\sigma_n'$};
+						\draw[->] (0,0) -- (0,2.0) node[left] {$\tau$};
+						\draw[thick] (0,0.3) -- (2.8,1.98)
+						node[pos=0.95, above left] {$\tau = c + \mu\sigma_n'$};
+						\draw[thick] (4,0) arc (0:180:1);
+						\visible<5->{
+								\draw[thick, tolred] (2.443,0) arc (0:180:1);
+								\draw[->, thick, tolblue] (3,0.3) -- (1.443,0.3)
+								node[pos=0, right] {$\Delta p$};
+								\node[star, star points=8, fill=tolred, inner sep=1.5pt] at (0.929,0.858) {};
+							}
+					\end{tikzpicture}%
+				}
+
+				{\scriptsize
+					\only<1>{Soultz 1993}%
+					\only<2>{Soultz 1993 \parencite{ShapiroEtAl2002}}%
+					\only<3>{Reported exponents, one dot per study}%
+					\only<4->{Effective stress $\sigma_n' = \sigma_n - p$}}
+		\end{column}
+	\end{columns}
+
+\end{frame}
+
+\begin{frame}
+	\frametitle{Injection increases fracture permeability}
+
+	\begin{columns}[T]
+		\begin{column}{0.5\textwidth}
+			\begin{itemize}
+				\item Diffusion models assume a \textbf{constant permeability}, but
+				      it increases during injection, e.g.\ at Soultz
+				      \parencite{EvansEtAl2005a}
+
+				\item<2-> Proposed mechanisms: \textbf{shear dilation}, hydraulic
+				      fracturing, thermal and chemical effects
+
+				\item<3-> \alert{Less studied}: \textbf{opening} of pre-existing
+				      fractures by fluid pressure, and its effect on seismicity
+				      migration and injection pressure
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.5\textwidth}
+			\centering
+			\only<1-2>{%
+				\includegraphics[width=\linewidth]{figures/soultz-q-vs-whp.pdf}
+
+				{\scriptsize Soultz 1993: rate $\times 6$, pressure $+25\%$}%
+			}%
+			\only<3>{%
+				% fracture opening under fluid pressure: same walls, wider gap,
+				% smaller effective normal stress (shorter arrows)
+				\begin{tikzpicture}[>=Stealth, font=\footnotesize]
+					% top row, low pressure: aperture w_0
+					\fill[tolblue!60] (0,-0.05) rectangle (2,0.05);
+					\draw[fill=tolgray] (0,0.05) rectangle (2,0.55);
+					\draw[fill=tolgray] (0,-0.55) rectangle (2,-0.05);
+					\draw[->, very thick] (1,1.15) -- (1,0.62);
+					\draw[->, very thick] (1,-1.15) -- (1,-0.62);
+					\node[right] at (1,0.95) {$\sigma_n'$};
+					\node[right] at (2,0) {$w_0$};
+					% transition, on the left
+					\draw[->, thick, tolblue] (-0.4,-0.3) -- (-0.4,-2.7)
+						node[midway, left] {$p\uparrow$};
+					% bottom row, high pressure: aperture w(p)
+					\begin{scope}[yshift=-3cm]
+						\fill[tolblue!60] (0,-0.2) rectangle (2,0.2);
+						\draw[fill=tolgray] (0,0.2) rectangle (2,0.7);
+						\draw[fill=tolgray] (0,-0.7) rectangle (2,-0.2);
+						\draw[->, thick] (1,1.05) -- (1,0.77);
+						\draw[->, thick] (1,-1.05) -- (1,-0.77);
+						\node[right] at (1,0.95) {$\sigma_n'$};
+						\node[right] at (2,0) {$w(p)$};
+					\end{scope}
+				\end{tikzpicture}
+
+				\vspace{3mm}
+				{\small $\sigma_n' = \sigma_n - p \downarrow
+				\;\Rightarrow\; w \uparrow
+				\;\Rightarrow\; k \propto w^2 \uparrow$}%
+			}
+		\end{column}
+	\end{columns}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Modeling injection into a deformable fracture}
+
+    \centering
+    % model schematic, after overleaf/figures/model-schematic (panel a only);
+    % the origin is the injection point
+    \begin{tikzpicture}[thick, >=Stealth, font=\footnotesize]
+        \def\W{7.6cm}     % width of the elastic block
+        \def\H{2.8cm}     % height of the elastic block
+        \def\front{2cm}   % distance from the injection point to each front
+        \def\gap{1.5pt}   % half-opening of the fracture ahead of the fronts
+        \def\lens{5pt}    % half-opening at the injection point
+
+        % elastic block
+        \fill[tolgray] (-\W/2,-\H/2) rectangle (\W/2,\H/2);
+        \draw[dashed]  (-\W/2,-\H/2) rectangle (\W/2,\H/2);
+        \node[align=right, anchor=south east] at (\W/2,-\H/2)
+            {Elastic $(E,\ \nu)$ \\ Plane strain};
+
+        % far-field stress sigma_0 on the top and bottom faces
+        \foreach \x in {-0.35, 0, 0.35} {
+            \draw[<-, shorten <=2pt] (\x*\W, \H/2) -- ++(0, 0.5cm);
+            \draw[<-, shorten <=2pt] (\x*\W,-\H/2) -- ++(0,-0.5cm);
+        }
+        \node[right] at (0, \H/2+0.3cm) {$\sigma_0$};
+        \node[right] at (0,-\H/2-0.3cm) {$\sigma_0$};
+
+        % fracture: thin gap plus an ellipse where the fluid is
+        \draw[ultra thick] (-\W/2,\gap) -- (\W/2,\gap)  (-\W/2,-\gap) -- (\W/2,-\gap);
+        \draw[ultra thick] (0,0) ellipse [x radius=\front, y radius=\lens];
+        \fill[white] (-\W/2,-\gap) rectangle (\W/2,\gap);
+        \shade[left color=white, right color=white, middle color=tolblue]
+            (0,0) ellipse [x radius=\front, y radius=\lens];
+
+        % fronts
+        \draw[dotted] (-\front,-5pt) -- (-\front,5pt) node[above] {$-\ell(t)$};
+        \draw[dotted] ( \front,-5pt) -- ( \front,5pt) node[above] {$\ell(t)$};
+
+        % injection
+        \filldraw[fill=tolblue, draw=white, thin] (0,0) circle (\lens-\lens/8);
+        \draw[->, tolblue, shorten >=6pt] (0,0.55cm)
+            node[above] {Injection} -- (0,0);
+        \node[above right=2pt] at (-\W/2,0) {Fracture};
+        \node[below=6pt, text=tolblue] at (0,0) {$p(x,t),\ w(x,t)$};
+
+        % coordinate axes (y points into the page)
+        \coordinate (O) at (-\W/2+0.3cm, -\H/2+0.3cm);
+        \draw[<->] ($(O)+(0,0.7cm)$) node[right=1pt] {$z$} -- (O)
+            -- ($(O)+(0.7cm,0)$) node[right] {$x$};
+        \filldraw[fill=tolgray] (O) circle (2.5pt);
+        \draw (O) ++(45:2.5pt) -- ++(225:5pt)  (O) ++(135:2.5pt) -- ++(-45:5pt);
+        \node[below right=1pt] at (O) {$y$};
+
+        % zoom: a small ellipse on the fracture, enlarged outside the block
+        \def\Za{1.0cm}    % inset: half-width
+        \def\Zb{0.65cm}   %        half-height
+        \def\ma{6pt}      % marker: half-width  } same shape as the inset
+        \def\mb{3.9pt}    %         half-height }
+        \coordinate (inset) at (\W/2+0.35cm+\Za, -0.55cm);
+        \def\dx{(-0.35cm-\Za-0.9cm)}  % marker: 0.9 cm inside the right edge,
+        \def\dy{0.55cm}               %         on the fracture
+        \coordinate (marker) at ($(inset)+({\dx},{\dy})$);
+        % outer tangents of two ellipses with the same aspect ratio
+        \pgfmathsetmacro\dir {atan2(\dy*\Za/\Zb, \dx)}
+        \pgfmathsetmacro\turn{acos((\Za-\ma)/veclen(\dx, \dy*\Za/\Zb))}
+        \foreach \a in {\dir+\turn, \dir-\turn}
+            \draw[thin] ($(marker)+(\a:{\ma} and {\mb})$) -- ($(inset)+(\a:{\Za} and {\Zb})$);
+        \draw (marker) ellipse [x radius=\ma, y radius=\mb];
+
+        % inset: the closed fracture, aperture w_0, held open by a spring k_n
+        \begin{scope}[shift={(inset)}]
+            \fill[tolgray] (0,0) ellipse [x radius=\Za, y radius=\Zb];
+            \begin{scope}
+                \clip (0,0) ellipse [x radius=\Za, y radius=\Zb];
+                \filldraw[fill=white] (-\Za,-0.28cm) rectangle (\Za,0.28cm);
+            \end{scope}
+            \draw (0,0) ellipse [x radius=\Za, y radius=\Zb];
+            \draw[<->] (0.4cm,-0.28cm) -- (0.4cm,0.28cm) node[midway, right] {$w_0$};
+            \draw[decorate, decoration={zigzag, segment length=3pt, amplitude=2.5pt}]
+                (-0.4cm,-0.28cm) -- (-0.4cm,0.28cm) node[midway, left=2pt] {$k_\mathrm{n}$};
+        \end{scope}
+    \end{tikzpicture}
+
+    \vspace{3mm}
+    \begin{columns}[T]
+        \begin{column}{0.32\textwidth}<2->
+            \centering
+            \textbf{3DEC}\\
+            {\small Distinct elements}\\
+            {\scriptsize (two-way coupled)}\\[1mm]
+            \tikz[remember picture, baseline=(decmesh.base)]
+                \node[inner sep=0] (decmesh)
+                {\includegraphics[height=1.7cm]{figures/3dec-mesh.png}};
+        \end{column}
+        \begin{column}{0.32\textwidth}<3->
+            \centering
+            \textbf{Own code}\\
+            {\small Fluid (FVM) + elasticity (FFT)}\\[1mm]
+            % sketch: finite-volume cells along the fracture (height = aperture,
+            % shade = pressure), then the induced normal stress; one-way p -> sigma_n
+            \begin{tikzpicture}[>=Stealth, font=\scriptsize, remember picture]
+                \coordinate (fvm) at (-1.65,0);  % left of the w label
+                \foreach \i in {-4,...,4} {
+                    \pgfmathsetmacro\f{max(0, 1 - abs(\i)/4.5)}
+                    \pgfmathsetmacro\h{0.04 + 0.22*\f}
+                    \pgfmathsetmacro\c{100*\f}
+                    \filldraw[fill=tolblue!\c!white, draw=black, thin]
+                        (0.28*\i-0.14, -\h) rectangle (0.28*\i+0.14, \h);
+                }
+                \node[left] at (-1.26,0) {$w$};
+                \draw[->, thick] (0,-0.35) -- (0,-0.75)
+                    node[midway, right] {$p \to \sigma_\mathrm{n}$};
+                % induced normal stress: compressive under the fluid, tensile lobes
+                \draw[thin] (-1.26,-1.25) -- (1.26,-1.25);
+                \draw[thick, tolblue, domain=-1.26:1.26, samples=60]
+                    plot (\x, {-1.25 + 0.4*(1 - 2*(\x/0.6)^2)*exp(-(\x/0.6)^2)});
+                \node[left] at (-1.26,-1.25) {$\sigma_\mathrm{n}$};
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.32\textwidth}<4->
+            \centering
+            \textbf{Similarity solutions}\\
+            {\small (Semi-)analytical}\\[2mm]
+            $p(x,t) \;\to\; \theta(\zeta)$\\[1mm]
+            % sketch: profiles at three times collapse onto one curve;
+            % p = a (1 - x/l)^2 behind the front l, purely illustrative
+            \begin{tikzpicture}[>=Stealth, font=\scriptsize,
+                    declare function={prof(\x,\l) = (\x < \l) * (1 - \x/\l)^2;}]
+                \foreach \l/\a/\c in {0.4/0.55/30, 0.7/0.75/60, 1.0/0.9/100} {
+                    \draw[thick, tolblue!\c!white, domain=0:1.1, samples=40]
+                        plot (\x, {\a*prof(\x,\l)});
+                }
+                \draw[->] (0,0) -- (1.2,0) node[below left] {$x$};
+                \draw[->] (0,0) -- (0,1.0) node[left] {$p$};
+                \draw[->, thick] (1.35,0.45) -- (1.75,0.45);
+                \begin{scope}[xshift=1.9cm]
+                    \draw[very thick, tolblue, domain=0:1.1, samples=40]
+                        plot (\x, {0.9*prof(\x,1.0)});
+                    \draw[->] (0,0) -- (1.2,0) node[below left] {$\zeta$};
+                    \draw[->] (0,0) -- (0,1.0) node[left] {$\theta$};
+                \end{scope}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+
+    % last build: own code validated against 3DEC
+    \only<5>{%
+        \begin{tikzpicture}[remember picture, overlay, >=Stealth, thick]
+            \draw[<->] ([xshift=1mm]decmesh.east) -- ([xshift=-1mm]decmesh.east -| fvm)
+                node[midway, above, font=\scriptsize] {validated};
+        \end{tikzpicture}}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Soft fractures open more, with a sharp aperture front}
+
+    \centering
+    \fcolorbox{tolblue}{white}{\small
+        Constant pressure at the injection point:\;
+        {\color{tolblue}$p(0,t) = \Delta P = 9$~MPa}}
+
+    \vspace{0.6em}
+    % figures: scripts/seminar/cp_aperture_profiles.py (3DEC runs), suffix = build
+    % 1 rigid | 2 soft | 3 opening arrows | 4 smooth decay vs sharp fronts
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.5\textwidth}
+            \centering
+            \textbf{Rigid}: $k_n = 2000$~GPa/m\\
+            \only<-2>{\includegraphics[width=\linewidth]{figures/cp-aperture-rigid-0.pdf}}%
+            \only<3>{\includegraphics[width=\linewidth]{figures/cp-aperture-rigid-1.pdf}}%
+            \only<4->{\includegraphics[width=\linewidth]{figures/cp-aperture-rigid-2.pdf}}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \onslide<2->{%
+                \textbf{Soft}: $k_n = 30$~GPa/m\\
+                \only<-2>{\includegraphics[width=\linewidth]{figures/cp-aperture-soft-0.pdf}}%
+                \only<3>{\includegraphics[width=\linewidth]{figures/cp-aperture-soft-1.pdf}}%
+                \only<4->{\includegraphics[width=\linewidth]{figures/cp-aperture-soft-2.pdf}}}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.5em}
+    % rigid: 9 MPa / (2000 GPa/m * 0.1 mm) = 0.045; soft: 9 MPa / (30 GPa/m * 0.1 mm) = 3
+    \onslide<5->{%
+        Not only stiffness: what matters is
+        $\dfrac{\Delta P}{k_n\, w_0}$
+        \quad(rigid $\approx 0.05$, soft $= 3$)\\
+        {\small higher $\Delta P$ or smaller $w_0$ $\Rightarrow$ same soft behaviour}}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Both runs collapse onto a similarity solution}
+
+    % equations left to right, figure full width below
+    % figure: scripts/seminar/cp_similarity.py (3DEC runs + similarity ODE)
+    \centering\small
+    \vspace*{2mm}% room for the box labels
+    \tikz[baseline=(pde.base), lbl/.style={font=\scriptsize, inner sep=1pt}]
+        \node[inner sep=1pt, draw=tolpurple, thick,
+            label={[lbl, tolpurple]above:PDE}] (pde)
+        {$\partial_t w = \partial_x\!\left(D(w)\, \partial_x w\right)$};%
+    \onslide<2->{%
+        $\;\longrightarrow\;$%
+        \tikz[baseline=(sim.base), lbl/.style={font=\scriptsize, inner sep=1pt}]
+            \node[inner sep=1pt, draw, thick,
+                label={[lbl]above:Similarity variables}] (sim)
+            {$\begin{array}{@{}c@{}} w(x,t) \to \theta(\zeta) \\ \zeta = x/\sqrt{D_1 t} \end{array}$};}%
+    \onslide<3->{%
+        $\;\longrightarrow\;$%
+        \tikz[baseline=(ode.base), lbl/.style={font=\scriptsize, inner sep=1pt}]
+            \node[inner sep=1pt, draw=tolblue, thick,
+                label={[lbl, tolblue]above:ODE}] (ode)
+            {$-\tfrac{\zeta}{2}\,\theta' = \left(f(\theta)\, \theta'\right)'$};}
+
+    % boxes: PDE (purple), similarity variables (black), ODE (blue line in the figure)
+
+    \vspace{0.6em}
+    \onslide<4->{\includegraphics[width=\linewidth]{figures/cp-similarity.pdf}}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Soft fractures induce larger stress, peaked at the front}
+
+    % figure: scripts/seminar/cp_stress_profiles.py (3DEC runs, t = 2 and 10 s);
+    % pressure and stress axes shared by both panels
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/cp-stress-profiles.pdf}
+
+    \vspace{0.3em}
+    \begin{itemize}
+        \item<2-> Soft: tensile peak $\approx 0.1$--$0.3$~MPa, rigid: $\approx 0.1$~kPa
+        \item<3-> \alert{Sharp} pressure front $\Rightarrow$ \alert{sharp} tensile
+              stress peak, where failure is promoted
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Front position: the tensile stress peak}
+
+    % figure: scripts/seminar/cp_stress_front.py (3DEC soft run, t = 2, 10, 30 s)
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/cp-front-definition.pdf}
+
+    \vspace{0.3em}
+    \begin{itemize}
+        \item<2-> Front $\ell(t)$ = position of $\max(-\Delta\sigma_n)$,
+              where failure is most promoted
+        \item<3-> It sits at the pressure front
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Both fronts migrate as $\sqrt{t}$ under constant pressure}
+
+    % figure: scripts/seminar/cp_stress_front.py (3DEC runs; lines: rigid = linear
+    % (erfc) pressure, soft = n = 3 similarity solution, no fitting)
+    \centering\small
+    $w_1 = w_0 + \dfrac{\Delta P}{k_n}$,\quad
+    $D_1 = \dfrac{k_n w_1^3}{12\mu}$,\quad
+    $t_* = \dfrac{L^2}{D_1}$
+    $\;\Rightarrow\;$
+    $\hat\ell = \dfrac{\ell}{L}$,\quad $\hat t = \dfrac{t}{t_*}$
+
+    \vspace{0.4em}
+    \onslide<2->{\includegraphics[width=0.62\linewidth]{figures/cp-front-dimensionless.pdf}}
+
+    \onslide<3->{%
+        \normalsize $\hat\ell = \zeta_f\, \hat t^{1/2}$ in both regimes: only the
+        prefactor $\zeta_f$ depends on stiffness}
+
+\end{frame}
+
+\end{document}
