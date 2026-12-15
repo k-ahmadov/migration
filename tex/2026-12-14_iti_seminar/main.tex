@@ -4,6 +4,10 @@
 \usecolortheme{dove}
 
 \usepackage{tikz}
+\usepackage{pifont}
+\newcommand{\xmark}{\textcolor{tolred}{\ding{55}}}
+\newcommand{\cmark}{\textcolor{tolgreen}{\ding{51}}}
+\newcommand{\qmark}{\textcolor{tolyellow}{\textbf{?}}}
 \usetikzlibrary{arrows.meta,shapes.geometric,calc,decorations.pathmorphing}
 
 % Paul Tol colours (bright scheme), one role each across the deck:
@@ -71,8 +75,8 @@ pre-existing fracture: implications for induced seismicity}
 			\begin{itemize}
 				\item<4-> Seismicity is induced by \textbf{Coulomb failure}
 
-				\item<5-> Observed time exponents $\beta$ are then explained by fluid
-				      diffusion, aseismic slip, poro-elastic stress, etc.
+				\item<6-> Observed time exponents $\beta$ are then explained
+                    by \textbf{fluid diffusion}, aseismic slip, poro-elastic stress, etc.
 			\end{itemize}
 		\end{column}
 		\begin{column}{0.5\textwidth}
@@ -129,19 +133,19 @@ pre-existing fracture: implications for induced seismicity}
 \end{frame}
 
 \begin{frame}
-	\frametitle{Injection increases fracture permeability}
+	\frametitle{Injection increases reservoir permeability}
 
 	\begin{columns}[T]
 		\begin{column}{0.5\textwidth}
 			\begin{itemize}
-				\item Diffusion models assume a \textbf{constant permeability}, but
+				\item Classical diffusion models assume a \textbf{constant permeability}, but
 				      it increases during injection, e.g.\ at Soultz
 				      \parencite{EvansEtAl2005a}
 
 				\item<2-> Proposed mechanisms: \textbf{shear dilation}, hydraulic
 				      fracturing, thermal and chemical effects
 
-				\item<3-> \alert{Less studied}: \textbf{opening} of pre-existing
+				\item<3-> \alert{Less studied}: \textbf{reopening} of pre-existing
 				      fractures by fluid pressure, and its effect on seismicity
 				      migration and injection pressure
 			\end{itemize}
@@ -192,7 +196,7 @@ pre-existing fracture: implications for induced seismicity}
 
 \begin{frame}
 
-    \frametitle{Modeling injection into a deformable fracture}
+    \frametitle{Modeling fluid injection into a deformable fracture}
 
     \centering
     % model schematic, after overleaf/figures/model-schematic (panel a only);
@@ -242,7 +246,7 @@ pre-existing fracture: implications for induced seismicity}
             -- ($(O)+(0.7cm,0)$) node[right] {$x$};
         \filldraw[fill=tolgray] (O) circle (2.5pt);
         \draw (O) ++(45:2.5pt) -- ++(225:5pt)  (O) ++(135:2.5pt) -- ++(-45:5pt);
-        \node[below right=1pt] at (O) {$y$};
+        \node[above right=0pt] at (O) {$y$};
 
         % zoom: a small ellipse on the fracture, enlarged outside the block
         \def\Za{1.0cm}    % inset: half-width
@@ -272,6 +276,13 @@ pre-existing fracture: implications for induced seismicity}
             \draw[decorate, decoration={zigzag, segment length=3pt, amplitude=2.5pt}]
                 (-0.4cm,-0.28cm) -- (-0.4cm,0.28cm) node[midway, left=2pt] {$k_\mathrm{n}$};
         \end{scope}
+
+        % legend above the inset
+        \node[anchor=south, align=left, inner sep=0pt, font=\scriptsize]
+            at ($(inset)+(2mm,\Zb+3mm)$)
+            {$k_\mathrm{n}$ -- normal stiffness \\
+             $w_0$ -- initial aperture \\
+             $\ell$ -- pressure front};
     \end{tikzpicture}
 
     \vspace{3mm}
@@ -305,7 +316,7 @@ pre-existing fracture: implications for induced seismicity}
                     node[midway, right] {$p \to \sigma_\mathrm{n}$};
                 % induced normal stress: compressive under the fluid, tensile lobes
                 \draw[thin] (-1.26,-1.25) -- (1.26,-1.25);
-                \draw[thick, tolblue, domain=-1.26:1.26, samples=60]
+                \draw[thick, tolred, domain=-1.26:1.26, samples=60]
                     plot (\x, {-1.25 + 0.4*(1 - 2*(\x/0.6)^2)*exp(-(\x/0.6)^2)});
                 \node[left] at (-1.26,-1.25) {$\sigma_\mathrm{n}$};
             \end{tikzpicture}
@@ -347,7 +358,7 @@ pre-existing fracture: implications for induced seismicity}
 
 \begin{frame}
 
-    \frametitle{Soft fractures open more, with a sharp aperture front}
+    \frametitle{Soft fractures have a sharp aperture front}
 
     \centering
     \fcolorbox{tolblue}{white}{\small
@@ -387,7 +398,7 @@ pre-existing fracture: implications for induced seismicity}
 
 \begin{frame}
 
-    \frametitle{Both runs collapse onto a similarity solution}
+    \frametitle{Profiles obtained at multiple time instances from both runs collapse onto a similarity solution}
 
     % equations left to right, figure full width below
     % figure: scripts/seminar/cp_similarity.py (3DEC runs + similarity ODE)
@@ -419,7 +430,8 @@ pre-existing fracture: implications for induced seismicity}
 
 \begin{frame}
 
-    \frametitle{Soft fractures induce larger stress, peaked at the front}
+    \frametitle{Soft fractures induce larger stress with a tensile peak at the
+    pressure front}
 
     % figure: scripts/seminar/cp_stress_profiles.py (3DEC runs, t = 2 and 10 s);
     % pressure and stress axes shared by both panels
@@ -429,15 +441,15 @@ pre-existing fracture: implications for induced seismicity}
     \vspace{0.3em}
     \begin{itemize}
         \item<2-> Soft: tensile peak $\approx 0.1$--$0.3$~MPa, rigid: $\approx 0.1$~kPa
-        \item<3-> \alert{Sharp} pressure front $\Rightarrow$ \alert{sharp} tensile
-              stress peak, where failure is promoted
-    \end{itemize}
+        \item<3-> \alert{Sharp} pressure front $\Rightarrow$ \alert{sharp}
+    tensile stress peak  \textit{which promotes failure}
+	\end{itemize}
 
 \end{frame}
 
 \begin{frame}
 
-    \frametitle{Front position: the tensile stress peak}
+    \frametitle{Triggering front position is the tensile stress peak}
 
     % figure: scripts/seminar/cp_stress_front.py (3DEC soft run, t = 2, 10, 30 s)
     \centering
@@ -472,15 +484,16 @@ pre-existing fracture: implications for induced seismicity}
         \only<3->{\includegraphics[width=0.95\linewidth]{figures/cp-front-dimensionless-1.pdf}}}
 
     \onslide<4->{%
-        \normalsize $\hat\ell = \zeta_f\, \hat t^{1/2}$ in both regimes: only the
-        prefactor $\zeta_f$ depends on stiffness}
+        \normalsize $\hat\ell = \zeta_f\, \hat t^{1/2}$ in both regimes, only the prefactor $\zeta_f$ changes}
 
     % hinge to the ramp section: recalls the Soultz rate vs WHP and beta-sites slides
     \onslide<5->{%
         \vspace{0.3em}
         \alert{But} operations control the \textbf{rate}, and increase it
         (Soultz: rate $\times 6$)\\
-        {\small $\Rightarrow$ $p(0,t)$ is no longer fixed: does the exponent change?}}
+        \vspace{0.2em}
+        {\textit{How does increasing the injection rate change the
+    time exponent?}}}
 
 \end{frame}
 
@@ -545,19 +558,22 @@ pre-existing fracture: implications for induced seismicity}
 
             \vspace{2mm}
             {\footnotesize 5 rates, $m_q = 10^{-14}$--$10^{-6}$~m$^2$/s$^2$
-            (light $\to$ dark)}
+            ({\color{black!50}light} $\to$ dark)}
 
             \vspace{3mm}
             \onslide<3->{%
                 Front:\\[1mm]
-                {\footnotesize\color{tolblue}
-                    $\hat\ell = 1.34\,\hat t^{1/2} + 0.59\,\hat t^{7/5}$}
+                \vspace{0.5mm}
+                {\small\color{tolblue}
+                    $\hat\ell = \underbrace{1.34\,\hat t^{1/2}}_{\text{rigid}}
+                    + \underbrace{0.59\,\hat t^{7/5}}_{\text{soft}}$}
 
                 \vspace{3mm}
                 Pressure:\\[1mm]
-                {\footnotesize\color{tolblue}
-                    $\dfrac{1}{\hat p_1} = \dfrac{1}{0.75\,\hat t^{3/2}}
-                    + \dfrac{1}{1.14\,\hat t^{3/5}}$}}
+                \vspace{0.5mm}
+                {\small\color{tolblue}
+                    $\dfrac{1}{\hat p_1} = \underbrace{\dfrac{1}{0.75\,\hat t^{3/2}}}_{\text{rigid}}
+                    + \underbrace{\dfrac{1}{1.14\,\hat t^{3/5}}}_{\text{soft}}$}}
         \end{column}
         \begin{column}{0.58\textwidth}
             \centering
@@ -571,7 +587,7 @@ pre-existing fracture: implications for induced seismicity}
 
 \begin{frame}
 
-    \frametitle{Fitting the front model to Basel 2006}
+    \frametitle{Fitting the front model to Basel 2006 seismicity}
 
     % figure: scripts/seminar/basel_front_fit.py (75th-percentile envelope, bins of 50
     % events, as explore/field_data/basel/joint_fit.py; measured ramp; relative least squares)
@@ -582,7 +598,7 @@ pre-existing fracture: implications for induced seismicity}
             Model (sum of asymptotes):\\
             {\footnotesize\color{tolblue}
                 $\ell = 1.34\sqrt{D_0\, t} + 0.59\left(a\, m_q^3\, t^7\right)^{1/5}$}\\
-            {\footnotesize $m_q$: measured ramp; unknowns: $k_n$, $w_0$}
+                {\small $m_q$: measured; \textbf{unknowns}: $k_n$, $w_0$}
 
             \vspace{2mm}
             Fit to the envelope of the cloud:\\
@@ -594,16 +610,17 @@ pre-existing fracture: implications for induced seismicity}
             \vspace{2mm}
             \onslide<2->{%
                 Fit:\\
-                {\footnotesize
+                \vspace{0.5mm}
+                {
                     \begin{tabular}{@{}l@{\;\;}l@{}}
-                        $k_n \approx 0.8$~Pa/m & (typ.\ GPa/m)\\
-                        $w_0 \approx 9$~cm & (typ.\ 10--100~$\mu$m)\\
-                        $D_0 \approx 0.05$~m$^2$/s & $t_* \approx 3$~d
+                        $k_n \approx 0.8$~Pa/m~\xmark & (typ.\ GPa/m)\\
+                        $w_0 \approx 9$~cm~\xmark & (typ.\ 10--100~$\mu$m)\\
+                        $D_0 \approx 0.05$~m$^2$/s~\cmark &$t_* \approx 3$~d
                     \end{tabular}}}
 
             \vspace{2mm}
-            \onslide<3->{\alert{Unrealistic} parameters: opening under the
-                measured rate does not explain the front}
+            \onslide<3->{\alert{Unrealistic} parameters, but the model fits the envelope better than linear diffusion
+                (rms error 13\%~vs~16\%)}
         \end{column}
         \begin{column}{0.47\textwidth}
             \centering
@@ -616,7 +633,7 @@ pre-existing fracture: implications for induced seismicity}
 
 \begin{frame}
 
-    \frametitle{Fitting the pressure model to Basel 2006}
+    \frametitle{Fitting the pressure model to Basel 2006 wellhead pressure}
 
     % figure: scripts/seminar/basel_whp_fit.py (slide version of
     % explore/field_data/basel/whp_fit.py; hourly WHP medians after 0.8 d, measured ramp,
@@ -637,13 +654,14 @@ pre-existing fracture: implications for induced seismicity}
 
             \vspace{2mm}
             \onslide<3->{%
-                Fit: rigid term vanishes ($A = \infty$), $p_1 = B\, t^{3/5}$\\
-                {\footnotesize
-                    $k_n \approx 27$~GPa/m (realistic), $w_0$ not constrained}}
+                Fit: rigid term vanishes ($A = \infty$),\\ only soft $p_1 = B\, t^{3/5}$\\
+                \vspace{2pt}
+                {
+                    $k_n \approx 27$~GPa/m~\cmark \ (realistic),\\ $w_0$ not constrained}}
 
             \vspace{2mm}
             \onslide<4->{\alert{But} the same $k_n$ puts the front at
-                $\ell \approx 19$~km at 5.4~d (observed $\approx 0.6$~km)}
+            $\ell \approx 19$~km at 5.4~d~\xmark \ (observed $\approx 0.6$~km)}
         \end{column}
         \begin{column}{0.47\textwidth}
             \centering
@@ -658,7 +676,7 @@ pre-existing fracture: implications for induced seismicity}
 
 \begin{frame}
 
-    \frametitle{Fitting front and pressure jointly}
+    \frametitle{Fitting front and pressure together}
 
     % figure: scripts/seminar/basel_joint_fit.py (front: 75th-percentile envelope;
     % WHP: hourly medians after 0.8 d; relative misfits, each data set weighted equally;
@@ -684,14 +702,15 @@ pre-existing fracture: implications for induced seismicity}
                 Fit:\\
                 {\footnotesize
                     \begin{tabular}{@{}l@{\quad}l@{}}
-                        $k_n \approx 2000$~GPa/m & $w_0 \approx 3~\mu$m\\
-                        $D_0 \approx 0.005$~m$^2$/s & $t_* \approx 0.3$~d
+                        $k_n \approx 2000$~GPa/m \cmark & $w_0 \approx 3~\mu$m
+                        \cmark \\
+                        $D_0 \approx 0.005$~m$^2$/s \cmark & $t_* \approx 0.3$~d
                     \end{tabular}\\[1mm]
-                    Misfit: front 18\%, pressure 11\%}}
+                    Misfit: front 18\%, pressure 11\% \cmark}}
 
             \vspace{2mm}
             \onslide<3->{\alert{But} $m_q \approx 4\times10^{-14}$~m$^2$/s$^2$:
-                only 0.03\% of the injected ramp}
+                only 0.03\% of the injected ramp~\qmark\qmark\qmark}
         \end{column}
         \begin{column}{0.47\textwidth}
             \centering
@@ -699,6 +718,199 @@ pre-existing fracture: implications for induced seismicity}
             \only<2->{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/basel-joint-fit-1.pdf}}
         \end{column}
     \end{columns}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Effective rate: one fracture takes only part of the flow}
+
+    % schematic, vertical section: 1 the model (the well feeds one fracture) |
+    % 2 + a fractured reservoir (the flow splits over many fractures)
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}[>=Stealth, thick, font=\footnotesize]
+                \def\W{2.4}  % block half-width
+                \def\H{1.6}  % block half-height
+                \fill[tolgray] (-\W,-\H) rectangle (\W,\H);
+                % one fracture, opened around the well
+                \draw (-\W,0) -- (\W,0);
+                \shade[left color=tolgray, right color=tolgray, middle color=tolblue]
+                    (0,0) ellipse [x radius=1.5cm, y radius=4pt];
+                \draw[<-, tolblue] (-1.0,-0.12) -- (-0.15,-0.12);
+                \draw[->, tolblue] (0.15,-0.12) -- (1.0,-0.12);
+                % well
+                \draw[line width=3pt, black!70] (0,\H+0.3) -- (0,-0.6);
+                \draw[->, tolblue] (0.3,\H+0.6) node[right] {$Q$} -- (0.3,\H);
+                \node[tolblue, below] at (0,-\H) {$q = Q/2H$};
+            \end{tikzpicture}
+
+            \vspace{2mm}
+            {\small Model: all of the flow enters\\ one fracture}
+        \end{column}
+        \begin{column}{0.48\textwidth}<2->
+            \centering
+            \begin{tikzpicture}[>=Stealth, thick, font=\footnotesize]
+                \def\W{2.4}
+                \def\H{1.6}
+                \fill[tolgray] (-\W,-\H) rectangle (\W,\H);
+                \begin{scope}
+                    \clip (-\W,-\H) rectangle (\W,\H);
+                    % fractures cut by the well (start/end points)
+                    \foreach \a/\b in {{(-2.4,0.95)}/{(2.4,1.25)},
+                                       {(-2.4,0.1)}/{(2.4,-0.1)},
+                                       {(-2.4,-0.45)}/{(2.4,-0.85)}} {
+                        \draw \a -- \b;
+                    }
+                    % fractures not cut by the well
+                    \draw (0.7,1.6) -- (1.7,-1.6);
+                    \draw (-1.5,1.6) -- (-0.6,-1.6);
+                    \draw (-2.4,-1.1) -- (-1.2,-1.45);
+                    \draw (1.1,0.6) -- (2.4,0.3);
+                    % fluid along the cut fractures, near the well
+                    \foreach \y/\s in {1.1/0.9, 0/1.5, -0.65/0.9} {
+                        \shade[left color=tolgray, right color=tolgray, middle color=tolblue]
+                            (0,\y) ellipse [x radius=\s cm, y radius=3pt];
+                    }
+                \end{scope}
+                \draw[<-, tolblue] (-1.0,-0.12) -- (-0.15,-0.12);
+                \draw[->, tolblue] (0.15,-0.12) -- (1.0,-0.12);
+                % well
+                \draw[line width=3pt, black!70] (0,\H+0.3) -- (0,-1.0);
+                \draw[->, tolblue] (0.3,\H+0.6) node[right] {$Q$} -- (0.3,\H);
+                \node[tolblue, below] at (0,-\H) {$q_\mathrm{eff} = f\,Q/2H$};
+            \end{tikzpicture}
+
+            \vspace{2mm}
+            {\small Reservoir: the flow splits over\\ many connected fractures, $f < 1$}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Vendenheim 2020: reaching 4.6~km needs a soft fracture}
+
+    % figure: scripts/seminar/vendenheim_front_fit.py (Aug-Sep 2020 catalogue, fronts
+    % through the far-cluster arrival; ramp with V injected at the arrival, H = 1 km
+    % assumed; values at the p <= 75 bar bound)
+    % 1 events | 2 + linear diffusion | 3 + nonlinear
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.53\textwidth}
+            \small
+            Seismicity jumps to a cluster 4.6~km away after 15~d\\[1mm]
+            {\footnotesize
+                Constraints: $V \approx 10^4$~m$^3$ injected, $\Delta p < 75$~bar\\
+                Front through the arrival}
+
+            \vspace{3mm}
+            \onslide<2->{%
+                Linear diffusion:\\
+                {\footnotesize
+                    $D \approx 9$~m$^2$/s~\xmark\\
+                    $k_n \le 3$~GPa/m, \ $w_0 \ge 0.3$~mm~\xmark}}
+
+            \vspace{3mm}
+            \onslide<3->{%
+                {\color{tolblue}Nonlinear}, $D_0 = 0.05$~m$^2$/s:\\
+                {\footnotesize
+                    $k_n \le 27$~GPa/m~\cmark, \ $w_0 \ge 28~\mu$m~\cmark\\
+                    $f \ge 19\%$ of the injected rate~\qmark}}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \only<1>{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/vendenheim-front-fit-0.pdf}}%
+            \only<2>{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/vendenheim-front-fit-1.pdf}}%
+            \only<3->{\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/vendenheim-front-fit-2.pdf}}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Implications and assumptions}
+
+    \textbf{Implications for hydraulic stimulations}
+    \begin{itemize}
+        \item Monitor the \textbf{wellhead-pressure exponent}, $p_1 \propto t^{\alpha}$,
+            to know the regime: $\alpha \approx 3/2$ rigid, $\alpha \approx 3/5$ soft
+            (ramp injection)
+    \end{itemize}
+
+    \vspace{3mm}
+    \visible<2->{\textbf{Assumptions}}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.6\textwidth}
+            \begin{itemize}
+                \item<2-> \textbf{Constant} normal stiffness $k_n$
+                \item<3-> Fracture stays \textbf{in contact}: $p < \sigma_0$
+                \item<4-> \textbf{No slip} on the fracture
+                \item<5-> A \textbf{single fracture}, no leak-off
+                \item<6-> No \textbf{thermal} or \textbf{chemical} effects
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            % schematic: joints soften as they open (exponential law),
+            % the model keeps k_n constant
+            \visible<2->{%
+            \begin{tikzpicture}[>=Stealth, thick, font=\footnotesize]
+                \draw[->] (0,0) -- (3.2,0) node[below left] {Opening $\Delta w$};
+                \draw[->] (0,0) -- (0,1.5) node[left] {$k_n$};
+                \draw[domain=0:3.0, samples=50] plot (\x, {1.3*exp(-\x/0.7)});
+                \node[right] at (0.4,1.15) {$k_n \propto e^{-\Delta w/w_c}$};
+                \draw[tolblue, dashed] (0,0.4) -- (3.0,0.4)
+                    node[above left] {Model};
+            \end{tikzpicture}}
+
+            \vspace{2mm}
+            % schematic: aseismic slip (crack-like profile) can run ahead of the
+            % pressure front
+            \visible<5->{%
+            \begin{tikzpicture}[>=Stealth, thick, font=\footnotesize]
+                \def\lp{1.2}  % pressure front
+                \def\ls{2.5}  % slip front
+                \draw[thick, tolblue, domain=0:\lp, samples=40]
+                    plot (\x, {1.1*(1 - \x/\lp)^2});
+                \node[tolblue, right] at (0.15,1.0) {$p$};
+                \draw[thick, tolred, domain=0:\ls, samples=80]
+                    plot (\x, {0.6*sqrt(1 - (\x/\ls)^2)});
+                \node[tolred, above] at (1.9,0.45) {Slip};
+                \draw[->] (0,0) -- (3.2,0) node[below left] {$x$};
+                \draw[->] (0,0) -- (0,1.3);
+                \draw[dotted, tolblue] (\lp,0) -- (\lp,0.5);
+                \node[tolblue, below] at (\lp,0) {$\ell_p$};
+                \node[tolred, below] at (\ls,0) {$\ell_s$};
+            \end{tikzpicture}}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}
+
+    \frametitle{Conclusions}
+
+    \begin{itemize}
+        \item Pressure-dependent aperture: a \textbf{soft} fracture induces a
+            sharp aperture front and a \textbf{larger tensile stress} peaked at the front
+        \vspace{2mm}
+        \item<2-> Constant pressure: both fronts migrate as $\sqrt{t}$\\
+            Ramp injection: the front \textbf{accelerates}, $\ell \propto t^{1/2} \to t^{7/5}$,
+            and $p_1 \propto t^{3/2} \to t^{3/5}$, on \textbf{one rigid-to-soft curve}
+        \vspace{2mm}
+        \item<3-> Basel 2006: front and wellhead pressure fitted together with realistic
+            $k_n$, $w_0$, but with only \textbf{0.03\%} of the injected rate
+        \vspace{2mm}
+        \item<4-> Vendenheim 2020: reaching \textbf{4.6~km} needs $D \approx 9$~m$^2$/s with
+            linear diffusion, but is realistic with a \textbf{soft} fracture
+        \vspace{2mm}
+        \item<5-> The \textbf{wellhead-pressure exponent} tells the regime during a
+            stimulation
+    \end{itemize}
 
 \end{frame}
 
